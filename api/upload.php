@@ -8,11 +8,6 @@ use Symfony\Component\Yaml\Yaml;
 
 secure_API();
 
-// Log-Funktion
-function logMessage($msg) {
-    file_put_contents(__DIR__ . '/upload_log.txt', date("[Y-m-d H:i:s] ") . $msg . PHP_EOL, FILE_APPEND);
-}
-
 // Pfade
 $uploadDir = realpath(__DIR__ . '/../userdata/content/images/') . '/';
 $cacheDir  = realpath(__DIR__ . '/../cache/images/') . '/';
@@ -61,11 +56,9 @@ $finalPath     = $uploadDir . $finalFileName;
 if (!move_uploaded_file($file['tmp_name'], $finalPath)) {
     die(json_encode(["error" => "Fehler beim Speichern der Datei."]));
 }
-logMessage("Bild gespeichert: $finalFileName");
 
 // GUID generieren
 $guid = uniqid();
-logMessage("GUID: $guid");
 
 // EXIF lesen
 $exifData = extractExifData($finalPath);
@@ -75,7 +68,6 @@ $sizes = ['S' => 150, 'M' => 500, 'L' => 1024, 'XL' => 1920, 'XXL' => 3440];
 foreach ($sizes as $key => $size) {
     $thumbPath = $cacheDir . $guid . "_$key." . $extension;
     createThumbnail($finalPath, $thumbPath, $size);
-    logMessage("Thumbnail erzeugt: $thumbPath");
 }
 
 // YAML-Daten
@@ -100,9 +92,8 @@ $mdPath  = $uploadDir . $finalSlug . '.md';
 try {
     file_put_contents($ymlPath, Yaml::dump($yamlData, 2, 4));
     file_put_contents($mdPath, '');
-    logMessage("Metadaten gespeichert: $ymlPath");
 } catch (Exception $e) {
-    logMessage("YAML-Fehler: " . $e->getMessage());
+    error_log("Upload: could not write metadata: " . $e->getMessage());
     die(json_encode(["error" => "Fehler beim Speichern der Metadaten."]));
 }
 

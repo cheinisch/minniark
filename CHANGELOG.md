@@ -12,6 +12,7 @@
   with the old structure keep working
 
 ### Added
+- Pages and posts can be assigned an album (theme field), templates get it as `page_album`; blog lists get `photo_count`
 - "Show all" in the Albums and Collections menus of the media page, with a tile overview
 - Blueprint field type `image`: a gallery popup to pick a photo, e.g. the hero image of the start page
 - Blueprint field type `folder`: a popup with the page tree, collections and albums. A theme blueprint `home`
@@ -35,6 +36,7 @@
 - Existing pages are converted automatically; the original files are kept in `userdata/content/page_backup/`
 
 ### Fixed
+- Uploads reported "invalid response" when `api/` was not writable; the upload log file there is gone
 - The media page no longer waits for country lookups; they run in the background, failures are retried after a day,
   and requests to OpenStreetMap identify Minniark
 - Markdown editor was missing (needs cheinisch/markdown-editor 1.1.0); it now also covers album and image descriptions and can insert images

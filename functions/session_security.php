@@ -11,6 +11,9 @@
 
 if (!function_exists('minniark_session_start')) {
 
+    // a login stays valid for this long after the last request
+    define('MINNIARK_SESSION_LIFETIME', 86400);
+
     /**
      * Starts the session once, with hardened cookie flags.
      */
@@ -20,18 +23,54 @@ if (!function_exists('minniark_session_start')) {
             return;
         }
 
-        if (!headers_sent()) {
+        $sendCookie = !headers_sent();
+        if ($sendCookie) {
             session_set_cookie_params([
-                'lifetime' => 0,
+                'lifetime' => MINNIARK_SESSION_LIFETIME,
                 'path'     => '/',
                 'secure'   => minniark_is_https(),
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);
             ini_set('session.use_strict_mode', '1');
+            ini_set('session.gc_maxlifetime', (string) MINNIARK_SESSION_LIFETIME);
+            minniark_session_storage();
         }
 
         session_start();
+
+        // renew the cookie so the 24 hours count from the last request, not from the login
+        if ($sendCookie && isset($_COOKIE[session_name()]) && $_COOKIE[session_name()] === session_id()) {
+            $params = session_get_cookie_params();
+            unset($params['lifetime']);
+            setcookie(session_name(), session_id(), ['expires' => time() + MINNIARK_SESSION_LIFETIME] + $params);
+        }
+    }
+
+    /**
+     * Own session folder outside the web root. In the shared default folder the server's cleanup
+     * (24 minutes on most systems) would end the session long before the cookie expires.
+     */
+    function minniark_session_storage(): void
+    {
+        if (ini_get('session.save_handler') !== 'files') {
+            return;
+        }
+
+        $dir = sys_get_temp_dir() . '/minniark-sessions-' . substr(hash('sha256', __DIR__), 0, 16);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700);
+        }
+
+        // never use a link or a folder somebody else created
+        $foreign = function_exists('posix_geteuid') && @fileowner($dir) !== posix_geteuid();
+        if (!is_dir($dir) || is_link($dir) || $foreign || !is_writable($dir)) {
+            return;
+        }
+
+        session_save_path($dir);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
     }
 
     function minniark_is_https(): bool

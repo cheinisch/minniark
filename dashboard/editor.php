@@ -274,6 +274,42 @@
 										<?php endif; ?>
 									</label>
 </section>
+<?php // fields of the theme blueprints; editor.js shows the set matching the selected layout
+									$activeBlueprint = blueprint_layout($current, $isPost);
+									foreach (theme_blueprints() as $layout => $blueprint): ?>
+<fieldset class="<?php echo $card; ?>" data-blueprint="<?php echo $e($layout); ?>" data-default-layout="<?php echo $isPost ? 'post' : 'page'; ?>" <?php echo $layout === $activeBlueprint ? '' : 'hidden disabled'; ?>>
+									<legend class="text-sm font-semibold"><?php echo $e($blueprint['title']); ?></legend>
+									<?php foreach ($blueprint['fields'] as $key => $f):
+										$name = "blueprint[$layout][$key]";
+										$value = $page[$key] ?? $f['default'] ?? ''; ?>
+									<div class="text-xs font-medium">
+										<?php if ($f['type'] === 'checkbox'): ?>
+										<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="<?php echo $e($name); ?>" value="true" class="size-4 accent-cyan-600" <?php echo $value ? 'checked' : ''; ?>><?php echo $e($f['label']); ?></label>
+										<?php elseif ($f['type'] === 'checkboxes'): ?>
+										<div class="mb-1"><?php echo $e($f['label']); ?></div>
+										<?php foreach ((array) ($f['options'] ?? []) as $option => $text): ?>
+										<label class="mr-4 inline-flex items-center gap-1 font-normal"><input type="checkbox" name="<?php echo $e($name); ?>[]" value="<?php echo $e($option); ?>" class="size-4 accent-cyan-600" <?php echo in_array((string) $option, array_map('strval', (array) $value), true) ? 'checked' : ''; ?>><?php echo $e($text); ?></label>
+										<?php endforeach; ?>
+										<?php else: ?>
+										<label class="block"><?php echo $e($f['label']); ?>
+											<?php if ($f['type'] === 'textarea'): ?>
+											<textarea name="<?php echo $e($name); ?>" rows="3" class="<?php echo $field; ?>"><?php echo $e($value); ?></textarea>
+											<?php elseif ($f['type'] === 'select'): ?>
+											<select name="<?php echo $e($name); ?>" class="<?php echo $field; ?>">
+												<?php foreach ((array) ($f['options'] ?? []) as $option => $text): ?>
+												<option value="<?php echo $e($option); ?>" <?php echo (string) $option === (string) $value ? 'selected' : ''; ?>><?php echo $e($text); ?></option>
+												<?php endforeach; ?>
+											</select>
+											<?php else: ?>
+											<input type="<?php echo $f['type'] === 'number' ? 'number' : 'text'; ?>" <?php echo $f['type'] === 'number' ? 'step="any"' : ''; ?> name="<?php echo $e($name); ?>" value="<?php echo $e($value); ?>" class="<?php echo $field; ?>">
+											<?php endif; ?>
+										</label>
+										<?php endif; ?>
+										<?php if (!empty($f['help'])): ?><span class="mt-1 block font-normal text-black/60 dark:text-gray-400"><?php echo $e($f['help']); ?></span><?php endif; ?>
+									</div>
+									<?php endforeach; ?>
+</fieldset>
+<?php endforeach; ?>
 <section class="<?php echo $card; ?>">
 									<div class="text-xs font-medium"><?php echo $label('page.heroimage'); ?></div>
 									<input type="hidden" name="cover" id="cover" value="<?php echo $e($page['cover']); ?>">

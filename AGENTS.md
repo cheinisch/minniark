@@ -89,6 +89,8 @@ A theme keeps `theme.json` and `image.png` in its root, CSS/JS in `assets/`, Twi
 `template/components/` (not offered as page layouts). Themes with Twig files in the root still work.
 It needs at least in `template/`: `home.twig`, `album.twig`, `album.list.twig`, `collection.twig`, `collection.list.twig`,
 `image.twig`, `page.twig`, `post.twig`, `blog.twig`, `timeline.twig`, `map.twig`, `404.twig`.
+A theme may add editor fields per layout in `blueprints/<layout>.yaml` (`title`, `fields` with `type`, `label`,
+`options`, `default`, `help`); values are stored in the page frontmatter (`functions/backend/blueprint.php`).
 Templates receive the `$data` array built in `functions/twig/twig.php` (`site_title`, `settings`, `navItems`,
 `themepath`, `current_path`, `current_url`, …). Don't break that contract — external themes rely on it.
 

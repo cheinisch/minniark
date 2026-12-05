@@ -53,6 +53,13 @@ if (isset($_POST['template']) && ($current === null || system_url($current) === 
     if ($isView || isset($current['extra_view'])) $meta['extra_view'] = $isView;
 }
 
+// fields of the theme blueprint for the page's layout
+$layout = blueprint_layout((string) ($meta['template'] ?? $current['template'] ?? ''), $blog !== null && $parent === $blog);
+$submitted = $_POST['blueprint'][$layout] ?? null;
+if (isset(theme_blueprints()[$layout]) && is_array($submitted)) {
+    $meta = array_merge($meta, blueprint_values(theme_blueprints()[$layout]['fields'], $submitted));
+}
+
 // fields added by enabled plugins
 foreach (glob(__DIR__ . '/../../userdata/plugins/*', GLOB_ONLYDIR) as $pluginDir) {
     if (!is_file("$pluginDir/settings.json") || !is_file("$pluginDir/admin/post.json")) continue;

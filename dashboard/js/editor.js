@@ -45,3 +45,15 @@
         if (panel) show(document.getElementById(panel.getAttribute('aria-labelledby')));
     }, true);
 })();
+
+// Theme blueprints: only the fields of the selected layout are shown and submitted
+(() => {
+    const select = document.querySelector('select[name="template"]');
+    const sets = [...document.querySelectorAll('[data-blueprint]')];
+    if (!select) return;
+
+    select.addEventListener('change', () => sets.forEach(set => {
+        const active = set.dataset.blueprint === (select.value || set.dataset.defaultLayout);
+        set.hidden = set.disabled = !active;
+    }));
+})();

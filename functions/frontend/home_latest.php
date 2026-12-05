@@ -97,6 +97,7 @@ function get_latest_media(int $albumLimit = 4, int $imageLimit = 12, ?array $onl
 /**
  * Start page data for the folders chosen in the theme blueprint "home":
  * blog = "page:<route>", albums = "collection:<slug>". Without a choice: the blog and all albums.
+ * hero = image file name; it replaces home_image of the start page settings.
  */
 function get_home_latest(array $selection): array
 {
@@ -124,7 +125,10 @@ function get_home_latest(array $selection): array
 
     $media = get_latest_media(4, 12, $only);
 
-    return [
+    $hero = basename((string) ($selection['hero'] ?? ''));
+    $heroUrl = $hero !== '' && is_file(__DIR__ . "/../../userdata/content/images/$hero") ? get_cacheimage($hero) : null;
+
+    return ($heroUrl === null ? [] : ['home_image' => $heroUrl]) + [
         'latest_posts' => get_latest_posts(3, $blog),
         'latest_posts_url' => $blog === null ? '/blog' : page_url($blog),
         'latest_albums' => $media['albums'],

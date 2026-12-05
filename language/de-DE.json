@@ -410,6 +410,7 @@
     "folder": {
         "choose": "Ordner wählen",
         "none": "Keine Auswahl",
+        "choose_image": "Bild wählen",
         "cancel": "Abbrechen",
         "pages": "Seiten und Beiträge",
         "collections": "Collections",

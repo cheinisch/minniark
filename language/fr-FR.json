@@ -410,6 +410,7 @@
     "folder": {
         "choose": "Choisir un dossier",
         "none": "Aucune sélection",
+        "choose_image": "Choisir une image",
         "cancel": "Annuler",
         "pages": "Pages et articles",
         "collections": "Collections",

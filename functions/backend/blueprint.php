@@ -3,7 +3,7 @@
 
 use Symfony\Component\Yaml\Yaml;
 
-const BLUEPRINT_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'checkboxes', 'folder'];
+const BLUEPRINT_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'checkboxes', 'folder', 'image'];
 
 // node kinds a "folder" field can select (blueprint key "select")
 const FOLDER_KINDS = ['page', 'collection', 'album'];
@@ -62,6 +62,8 @@ function blueprint_values(array $fields, array $input): array
             $values[$key] = array_values(array_intersect($options, array_filter((array) $raw, 'is_string')));
         } elseif ($field['type'] === 'folder') {
             $values[$key] = is_string($raw) && in_array($raw, folder_values($field), true) ? $raw : null;
+        } elseif ($field['type'] === 'image') {
+            $values[$key] = is_string($raw) && in_array($raw, gallery_images(), true) ? $raw : null;
         } elseif (is_string($raw)) {
             $raw = trim(str_replace("\r\n", "\n", $raw));
             if ($field['type'] === 'number') {
@@ -138,4 +140,21 @@ function folder_kinds(): array
     foreach (folder_tree() as $nodes) $walk($nodes);
 
     return $kinds;
+}
+
+/** @return string[] file names an "image" field accepts: photos with metadata, newest file first */
+function gallery_images(): array
+{
+    static $images = null;
+    if ($images !== null) return $images;
+
+    $dir = __DIR__ . '/../../userdata/content/images/';
+    $files = [];
+    foreach (glob($dir . '*') ?: [] as $path) {
+        if (!preg_match('/\.(jpe?g|png|gif|webp)$/i', $path)) continue;
+        if (is_file($dir . pathinfo($path, PATHINFO_FILENAME) . '.yml')) $files[basename($path)] = filemtime($path);
+    }
+    arsort($files);
+
+    return $images = array_map('strval', array_keys($files));
 }

@@ -92,7 +92,7 @@ It needs at least in `template/`: `home.twig`, `album.twig`, `album.list.twig`, 
 A theme may add editor fields per layout in `blueprints/<layout>.yaml` (`title`, `fields` with `type`, `label`,
 `options`, `default`, `help`); values are stored in the page frontmatter (`functions/backend/blueprint.php`).
 Field type `folder` (`select: [page|collection|album]`) opens a folder tree popup. `blueprints/home.yaml` fields of
-that type appear in the start page settings and are stored in `home.yml` under `blueprint`.
+that type (and `image`, a gallery popup storing the file name) appear in the start page settings and are stored in `home.yml` under `blueprint`.
 Templates receive the `$data` array built in `functions/twig/twig.php` (`site_title`, `settings`, `navItems`,
 `themepath`, `current_path`, `current_url`, …). Don't break that contract — external themes rely on it.
 

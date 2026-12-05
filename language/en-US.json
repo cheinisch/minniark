@@ -409,6 +409,7 @@
     "folder": {
         "choose": "Choose folder",
         "none": "No selection",
+        "choose_image": "Choose image",
         "cancel": "Cancel",
         "pages": "Pages and posts",
         "collections": "Collections",

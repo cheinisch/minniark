@@ -1,4 +1,4 @@
-// Opens the folder tree dialog and writes the chosen node into the hidden input
+// Opens a picker dialog (folder tree or gallery) and writes the chosen value into the hidden input
 document.querySelectorAll('[data-folder-field]').forEach((field) => {
     const dialog = field.querySelector('dialog');
     const input = field.querySelector('input[type="hidden"]');
@@ -10,6 +10,12 @@ document.querySelectorAll('[data-folder-field]').forEach((field) => {
         button.addEventListener('click', () => {
             input.value = button.dataset.folderValue;
             field.querySelector('[data-folder-current]').textContent = button.dataset.folderLabel;
+            const preview = field.querySelector('[data-folder-preview]');
+            if (preview) {
+                const thumb = button.querySelector('img');
+                preview.hidden = !thumb;
+                if (thumb) preview.src = thumb.src;
+            }
             dialog.querySelectorAll('[aria-pressed]').forEach((other) => {
                 other.setAttribute('aria-pressed', other.dataset.folderValue === input.value ? 'true' : 'false');
             });

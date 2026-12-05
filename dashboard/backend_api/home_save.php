@@ -70,9 +70,9 @@ if (isset($_POST['cover']) || isset($_POST['default_image_style'])) {
     $incoming['cover'] = $cover;
 }
 
-// Bereich 4: Ordner-Felder des Theme-Blueprints "home"
+// Bereich 4: Auswahl-Felder (Ordner, Bild) des Theme-Blueprints "home"
 if (is_array($_POST['blueprint']['home'] ?? null)) {
-    $fields = array_filter(theme_blueprints()['home']['fields'] ?? [], fn($f) => $f['type'] === 'folder');
+    $fields = array_filter(theme_blueprints()['home']['fields'] ?? [], fn($f) => in_array($f['type'], ['folder', 'image'], true));
     $incoming['blueprint'] = array_merge((array) ($existing['blueprint'] ?? []), blueprint_values($fields, $_POST['blueprint']['home']));
 }
 

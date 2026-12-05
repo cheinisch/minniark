@@ -382,9 +382,9 @@ $defaultStyle   = htmlspecialchars($home['default_image_style'] ?? '', ENT_QUOTE
             </div>
           </section>
 
-          <?php // folder fields of the theme blueprint "home"
+          <?php // picker fields of the theme blueprint "home"
           $homeBlueprint = theme_blueprints()['home'] ?? null;
-          $homeFolders = array_filter($homeBlueprint['fields'] ?? [], fn($f) => $f['type'] === 'folder');
+          $homeFolders = array_filter($homeBlueprint['fields'] ?? [], fn($f) => in_array($f['type'], ['folder', 'image'], true));
           if ($homeFolders): ?>
           <section class="rounded-sm border border-black/10 dark:border-white/10 bg-white dark:bg-black/40 shadow-xs text-black dark:text-white">
             <header class="px-4 py-3 border-b border-black/10 dark:border-white/10">
@@ -394,7 +394,7 @@ $defaultStyle   = htmlspecialchars($home['default_image_style'] ?? '', ENT_QUOTE
               <form action="backend_api/home_save.php" method="post" class="grid grid-cols-1 gap-y-6 sm:max-w-xl">
                 <?php foreach ($homeFolders as $key => $f): ?>
                 <div>
-                  <?php folder_field("blueprint[home][$key]", $f, (string) ($home['blueprint'][$key] ?? '')); ?>
+                  <?php ($f['type'] === 'image' ? 'image_field' : 'folder_field')("blueprint[home][$key]", $f, (string) ($home['blueprint'][$key] ?? '')); ?>
                   <?php if (!empty($f['help'])): ?><p class="mt-1 text-xs text-black/60 dark:text-gray-400"><?php echo htmlspecialchars($f['help'], ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
                 </div>
                 <?php endforeach; ?>

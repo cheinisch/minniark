@@ -56,10 +56,12 @@
         $theme = basename(get_settings_array_data()['theme'] ?? 'basic');
         $layouts = [];
 
-        // every template of the theme; page.twig is the "default" entry
-        foreach (glob(__DIR__ . "/../../userdata/template/$theme/*.twig") as $file) {
+        // templates that need a special route make no sense as page layout; components/ is not scanned
+        $hidden = ['page', 'post', 'home', 'image', 'album', 'collection', '404'];
+
+        foreach (glob(theme_template_dir($theme) . '/*.twig') as $file) {
             $name = basename($file, '.twig');
-            if (preg_match('/^[a-z0-9_\-]+(\.[a-z0-9_\-]+)*$/', $name) && $name !== 'page') $layouts[] = $name;
+            if (preg_match('/^[a-z0-9_\-]+(\.[a-z0-9_\-]+)*$/', $name) && !in_array($name, $hidden, true)) $layouts[] = $name;
         }
 
         return $layouts;

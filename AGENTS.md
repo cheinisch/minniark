@@ -85,8 +85,10 @@ Keys are nested and accessed with dot notation; `{{var}}` placeholders and `_0/_
 A missing key renders as the key itself.
 
 ### Themes
-A theme needs at least: `home.twig`, `album.twig`, `album.list.twig`, `collection.twig`, `collection.list.twig`,
-`image.twig`, `page.twig`, `post.twig`, `blog.twig`, `timeline.twig`, `map.twig`, `404.twig`, `theme.json`, `image.png`.
+A theme keeps `theme.json` and `image.png` in its root, CSS/JS in `assets/`, Twig files in `template/` and partials in
+`template/components/` (not offered as page layouts). Themes with Twig files in the root still work.
+It needs at least in `template/`: `home.twig`, `album.twig`, `album.list.twig`, `collection.twig`, `collection.list.twig`,
+`image.twig`, `page.twig`, `post.twig`, `blog.twig`, `timeline.twig`, `map.twig`, `404.twig`.
 Templates receive the `$data` array built in `functions/twig/twig.php` (`site_title`, `settings`, `navItems`,
 `themepath`, `current_path`, `current_url`, …). Don't break that contract — external themes rely on it.
 

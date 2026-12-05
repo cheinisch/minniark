@@ -1,7 +1,7 @@
 <?php
 
 
-$templateDir = __DIR__ . '/../../userdata/template/' . $theme;
+$templateDir = theme_template_dir($theme);
 $navItems = buildNavigation($templateDir);
 
 require_once __DIR__ . '/../../vendor/autoload.php'; // für Yaml

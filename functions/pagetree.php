@@ -264,6 +264,14 @@ function post_list(?array $pages = null): array
 }
 
 // Blog, map and timeline are pages with a special template and a fixed URL.
+/** Folder holding a theme's Twig files: <theme>/template, or the theme root for older themes. */
+function theme_template_dir(string $theme): string
+{
+    $root = __DIR__ . '/../userdata/template/' . basename($theme);
+
+    return is_dir("$root/template") ? "$root/template" : $root;
+}
+
 const SYSTEM_PAGES = ['blog' => 'Blog', 'map' => 'Map', 'timeline' => 'Timeline'];
 
 // first URL segments used by the application itself

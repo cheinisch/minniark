@@ -53,7 +53,7 @@ if (file_exists($settingsPath)) {
 $theme = $settings['theme'] ?? 'basic';
 
 // Twig Setup
-$loader = new FilesystemLoader(__DIR__ . '/userdata/template/'.$theme);
+$loader = new FilesystemLoader(theme_template_dir($theme));
 $twig = new Environment($loader, [
     'cache' => __DIR__ . '/cache/pages',
     'auto_reload' => true,

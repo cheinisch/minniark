@@ -5,11 +5,15 @@
 
 ## [Unreleased]
 
+### Changed
+- Theme structure: Twig files in `template/` (partials in `template/components/`), CSS and JS in `assets/`. Themes
+  with the old structure keep working
+
 ### Added
 - New theme `minniark_studio`, the default for new installations, with a map and a monthly timeline
 - Page layouts `wide`, `hero` and `overview` (cards of the subpages) for both bundled themes; templates get `page.children`
 - Layout `item` for blog posts, as in Grav
-- The layout list offers every template of the active theme
+- The layout list offers the page layouts of the active theme
 - One editor for pages, blog posts, blog, map and timeline in the "New Pages" view, with tabs for editor, settings and advanced options
 - Dashboard menu item "New Pages" (work in progress) with a collapsible, searchable page tree and actions to view, add, edit and delete pages
 - Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/parent/child`)

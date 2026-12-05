@@ -363,6 +363,8 @@
         }
     },
     "page": {
+        "post_date": "Post date",
+        "unpublish_date": "Unpublish from",
         "layout": "Layout",
         "layout_default": "Default",
         "tab_editor": "Editor",

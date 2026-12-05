@@ -81,6 +81,10 @@ function page_tree(string $dir = '', string $parent = ''): array
 
         $meta = $parsed['meta'];
         $created = $meta['created_at'] ?? '1970-01-01';
+        // unquoted YAML dates arrive as timestamps
+        $day = fn($value): string => is_int($value) ? date('Y-m-d', $value) : (string) $value;
+        $unpublishedAt = $day($meta['unpublished_at'] ?? '');
+        $expired = $unpublishedAt !== '' && $unpublishedAt <= date('Y-m-d');
 
         $name = basename($file, '.md');
 
@@ -90,7 +94,11 @@ function page_tree(string $dir = '', string $parent = ''): array
             'title' => (string) ($meta['title'] ?? ucfirst($slug)),
             'created_at' => is_int($created) ? date('Y-m-d', $created) : (string) $created,
             'cover' => (string) ($meta['cover'] ?? ''),
-            'is_published' => !empty($meta['is_published']),
+            // publish_enabled is the stored switch, is_published also honours the end date
+            'publish_enabled' => !empty($meta['is_published']),
+            'is_published' => !empty($meta['is_published']) && !$expired,
+            'unpublished_at' => $unpublishedAt,
+            'date' => $day($meta['date'] ?? ''),
             'slug' => $route,
             'parent' => $parent,
             'order' => $order,
@@ -259,7 +267,7 @@ function post_list(?array $pages = null, ?string $blog = null): array
         $posts[$slug] = array_merge(['tags' => [], 'published_at' => '', 'updated_at' => ''], $page, ['slug' => $slug, 'route' => $route]);
     }
 
-    uasort($posts, fn($a, $b) => strcmp($b['created_at'], $a['created_at']));
+    uasort($posts, fn($a, $b) => strcmp($b['date'] ?: $b['created_at'], $a['date'] ?: $a['created_at']));
 
     return $posts;
 }

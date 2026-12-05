@@ -52,7 +52,7 @@ function getBlogPosts(): array
         $posts[] = [
             'slug' => $slug,
             'title' => $post['title'],
-            'date' => $post['created_at'],
+            'date' => $post['date'] ?: $post['created_at'],
             'excerpt' => $excerpt,
             'content' => $excerpt,
             'cover' => get_cacheimage($post['cover']),

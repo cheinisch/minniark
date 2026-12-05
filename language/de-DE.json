@@ -364,6 +364,8 @@
         }
     },
     "page": {
+        "post_date": "Beitragsdatum",
+        "unpublish_date": "Veröffentlichung deaktiviert ab",
         "layout": "Layout",
         "layout_default": "Standard",
         "tab_editor": "Editor",

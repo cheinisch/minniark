@@ -11,8 +11,8 @@ function get_latest_posts(int $limit = 3, ?string $folder = null): array
     foreach (post_list(null, $folder) as $post) {
         if (!$post['is_published']) continue;
 
-        $date = (string) ($post['published_at'] ?: $post['created_at']);
-        if ($date > date('Y-m-d')) continue;
+        if ((string) $post['published_at'] > date('Y-m-d')) continue;
+        $date = (string) ($post['date'] ?: $post['published_at'] ?: $post['created_at']);
 
         $words = preg_split('/\s+/', trim(strip_tags($post['content'])), -1, PREG_SPLIT_NO_EMPTY);
         $posts[] = [

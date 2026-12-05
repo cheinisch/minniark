@@ -3,7 +3,7 @@
 {% set entry = post ?? page %}
 <article class="narrow">
     <header class="meta">
-        {% set date = entry.published_at|default(entry.created_at|default('')) %}
+        {% set date = entry.date|default('') ?: entry.published_at|default('') ?: entry.created_at|default('') %}
         {% if date %}<time datetime="{{ date }}">{{ date|date('d.m.Y') }}</time>{% endif %}
         <h1>{{ entry.title }}</h1>
     </header>

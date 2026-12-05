@@ -364,6 +364,8 @@
         }
     },
     "page": {
+        "post_date": "Date de l’article",
+        "unpublish_date": "Dépublier à partir du",
         "layout": "Mise en page",
         "layout_default": "Par défaut",
         "tab_editor": "Éditeur",

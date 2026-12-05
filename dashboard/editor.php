@@ -16,7 +16,7 @@
   $parent = (string) ($_GET['parent'] ?? '');
   $page = $edit !== null ? $pages[$edit] : [
     'title' => '', 'content' => '', 'slug' => '', 'template' => '', 'order' => null, 'cover' => '',
-    'parent' => isset($pages[$parent]) ? $parent : '', 'is_published' => false,
+    'parent' => isset($pages[$parent]) ? $parent : '', 'is_published' => false, 'publish_enabled' => false,
   ];
   $isSystem = $edit !== null && system_url($page) !== null;
   $isPost = $blog !== null && $page['parent'] === $blog;
@@ -231,11 +231,17 @@
 <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" class="max-w-3xl space-y-4" hidden>
 <section class="<?php echo $card; ?>">
 									<label class="flex items-center gap-2 text-sm">
-										<input type="checkbox" name="is_published" value="true" class="size-4 accent-cyan-600" <?php echo $page['is_published'] ? 'checked' : ''; ?>>
+										<input type="checkbox" name="is_published" value="true" class="size-4 accent-cyan-600" <?php echo $page['publish_enabled'] ? 'checked' : ''; ?>>
 										<?php echo $label('general.published'); ?>
+									</label>
+									<label class="block text-xs font-medium"><?php echo $label('page.post_date'); ?>
+										<input type="date" name="date" value="<?php echo $e($page['date'] ?? ''); ?>" class="<?php echo $field; ?>">
 									</label>
 									<label class="block text-xs font-medium"><?php echo $label('blog.settings.published-date'); ?>
 										<input type="date" name="published_at" value="<?php echo $e($page['published_at'] ?? ''); ?>" class="<?php echo $field; ?>">
+									</label>
+									<label class="block text-xs font-medium"><?php echo $label('page.unpublish_date'); ?>
+										<input type="date" name="unpublished_at" value="<?php echo $e($page['unpublished_at'] ?? ''); ?>" class="<?php echo $field; ?>">
 									</label>
 									<label class="block text-xs font-medium"><?php echo $label('general.tags'); ?>
 										<input type="text" name="tags" placeholder="tag1, tag2" value="<?php echo $e(implode(', ', (array) ($page['tags'] ?? []))); ?>" class="<?php echo $field; ?>">

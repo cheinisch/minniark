@@ -44,6 +44,13 @@ $publishedAt = $input('published_at');
 if ($publishedAt === '' && $published && $parent === $blog) $publishedAt = date('Y-m-d');
 if ($publishedAt !== '' || isset($current['published_at'])) $meta['published_at'] = $publishedAt === '' ? null : $publishedAt;
 
+// optional dates: only stored when set, cleared when emptied
+foreach (['date', 'unpublished_at'] as $key) {
+    $value = $input($key);
+    if ($value !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) $fail();
+    if ($value !== '' || !empty($current[$key])) $meta[$key] = $value === '' ? null : $value;
+}
+
 // blog, map and timeline keep their layout, it defines what they are
 if (isset($_POST['template']) && ($current === null || system_url($current) === null)) {
     $template = $input('template');

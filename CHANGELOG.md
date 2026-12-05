@@ -13,6 +13,7 @@
   with the old structure keep working
 
 ### Added
+- Page editor: optional post date and a date from which a page is no longer published
 - Blueprint field type `images`: pick several photos from the media library; templates get them with the album photos
   as `page_photos`
 - Pages and posts can be assigned an album (theme field), templates get it as `page_album`; blog lists get `photo_count`

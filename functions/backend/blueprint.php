@@ -10,6 +10,7 @@ const FOLDER_KINDS = ['page', 'collection', 'album'];
 
 // frontmatter keys the editor and the page tree manage themselves
 const BLUEPRINT_RESERVED = ['title', 'cover', 'tags', 'template', 'is_published', 'created_at', 'updated_at', 'published_at',
+    'unpublished_at', 'date', 'publish_enabled',
     'extra_view', 'file', 'slug', 'parent', 'order', 'depth', 'dir', 'content', 'children', 'url', 'route'];
 
 /** @return array<string, array{title: string, fields: array}> blueprints of the active theme, keyed by layout */

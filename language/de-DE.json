@@ -364,6 +364,10 @@
     "page": {
         "layout": "Layout",
         "layout_default": "Standard",
+        "tab_editor": "Editor",
+        "tab_settings": "Einstellungen",
+        "tab_advanced": "Erweitert",
+        "tab_plugins": "Plugins",
         "expand_all": "Alle ausklappen",
         "collapse_all": "Alle einklappen",
         "search": "Seiten durchsuchen …",

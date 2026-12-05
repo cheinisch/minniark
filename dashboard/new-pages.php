@@ -191,8 +191,10 @@
 						<h1 class="mr-auto text-lg font-semibold"><?php echo $label('nav.new_pages'); ?></h1>
 						<button type="button" id="expandAll" class="<?php echo $btn; ?>"><?php echo $label('page.expand_all'); ?></button>
 						<button type="button" id="collapseAll" class="<?php echo $btn; ?>"><?php echo $label('page.collapse_all'); ?></button>
-						<a href="blog-detail.php?post=new" class="<?php echo $btn; ?>"><?php echo $label('page.new_post'); ?></a>
-						<a href="page-detail.php?post=new" class="text-xs px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">+ <?php echo $label('page.add_page'); ?></a>
+						<?php if ($blog !== null): ?>
+						<a href="editor.php?new=1&amp;parent=<?php echo rawurlencode((string) $blog); ?>" class="<?php echo $btn; ?>"><?php echo $label('page.new_post'); ?></a>
+						<?php endif; ?>
+						<a href="editor.php?new=1" class="text-xs px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">+ <?php echo $label('page.add_page'); ?></a>
 					</div>
 					<input type="search" id="pageSearch" aria-label="<?php echo $label('page.search'); ?>" placeholder="<?php echo $label('page.search'); ?>"
 						class="mb-4 w-full bg-white dark:bg-black px-3 py-2 text-sm rounded-sm border border-black/10 dark:border-white/10">
@@ -203,8 +205,8 @@
 							$isPost = $blog !== null && $page['parent'] === $blog;
 							$isBlog = $route === $blog;
 							$hasChildren = in_array($route, $parents, true);
-							$edit = $isPost ? 'blog-detail.php?edit=' . rawurlencode(basename($route)) : 'page-detail.php?edit=' . rawurlencode($route);
-							$child = $isBlog ? 'blog-detail.php?post=new' : 'page-detail.php?post=new&parent=' . rawurlencode($route);
+							$edit = 'editor.php?edit=' . rawurlencode($route);
+							$child = 'editor.php?new=1&parent=' . rawurlencode($route);
 							$delete = 'backend_api/delete.php?from=new-pages&type=' . ($isPost ? 'essay' : 'page') . '&filename=' . rawurlencode($isPost ? basename($route) : $route);
 							$state = $label($page['is_published'] ? 'general.published' : 'page.draft');
 							$type = $isPost ? 'post' : ($page['template'] !== '' ? $page['template'] : 'default');

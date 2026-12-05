@@ -364,6 +364,10 @@
     "page": {
         "layout": "Mise en page",
         "layout_default": "Par défaut",
+        "tab_editor": "Éditeur",
+        "tab_settings": "Paramètres",
+        "tab_advanced": "Avancé",
+        "tab_plugins": "Extensions",
         "expand_all": "Tout déplier",
         "collapse_all": "Tout replier",
         "search": "Rechercher des pages …",

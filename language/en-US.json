@@ -363,6 +363,10 @@
     "page": {
         "layout": "Layout",
         "layout_default": "Default",
+        "tab_editor": "Editor",
+        "tab_settings": "Settings",
+        "tab_advanced": "Advanced",
+        "tab_plugins": "Plugins",
         "expand_all": "Expand all",
         "collapse_all": "Collapse all",
         "search": "Search pages …",

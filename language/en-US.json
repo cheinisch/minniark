@@ -73,8 +73,6 @@
             "nav": "Navigation",
             "plugin": "Plugins",
             "export_import": "Export / Import",
-            "ai": "AI",
-            "additionalmenu": "Additional Functions",
             "update": "Update"
         },
         "theme": {
@@ -114,11 +112,6 @@
                 "error_toomany": "ZIP contains too many files.",
                 "error_exists": "A theme with this name is already installed."
             }
-        },
-        "ai": {
-            "title": "AI Information",
-            "description": "Some AI Information",
-            "select": "Select AI"
         },
         "personal": {
             "title": "Personal Information",
@@ -297,7 +290,6 @@
         }
     },
     "image": {
-        "generate_ai_text": "Generate AI Text",
         "rating": "Image Rating",
         "edit": "Edit Image",
         "delete": "Delete Image",
@@ -313,11 +305,6 @@
         "drop_or_click": "Drop file here or click here",
         "choose_files": "Choose Files",
         "upload_hint": "Image Uploader",
-        "generate": {
-            "btn": "Generate AI Text",
-            "title": "Generate AI Text",
-            "text": "Are you sure you want to deactivate your account? All of your data will be permanently removed from our servers forever. This action cannot be undone."
-        },
         "title": "Title",
         "description": "Description",
         "upload_file_label": "Upload files",

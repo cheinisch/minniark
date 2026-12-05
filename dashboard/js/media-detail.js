@@ -58,7 +58,7 @@
     const base = getBase();
     const file = getImageFile();
 
-    log("init", { base, file, edit: !!byId("editImageTextModal"), ai: !!byId("confirmAiModal"), exif: !!byId("editExifModal") });
+    log("init", { base, file, edit: !!byId("editImageTextModal"), exif: !!byId("editExifModal") });
 
     if (!file) {
       warn("No image file found (meta[name=image-file] missing/empty). Saves will fail.");
@@ -158,7 +158,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       // close topmost (rough)
-      const dialogs = ["confirmAiModal", "editImageTextModal", "editExifModal"];
+      const dialogs = ["editImageTextModal", "editExifModal"];
       for (const id of dialogs) {
         const d = byId(id);
         if (d && d.open) {

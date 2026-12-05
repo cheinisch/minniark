@@ -44,6 +44,9 @@
 - Completed missing German and French strings
 - Added strings for the image text and EXIF edit dialogs, upload label and empty tag list
 
+### Removed
+- AI generation of image descriptions, including the AI settings page. This also stops the license key from being written to the PHP error log.
+
 ## [2026.8.0]
 2026-08-09
 

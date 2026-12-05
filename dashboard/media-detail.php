@@ -6,9 +6,6 @@ security_checklogin();
 $image_url = $_GET['image'] ?? '';
 $imageData = getImage($image_url);
 
-// Lizenzmanager
-$lm = new LicenseManager(dirname(__DIR__), 'https://api.minniark.com/v1/data/creem');
-$licensed = $lm->isLicensed();
 
 // Daten extrahieren
 $fileName    = $imageData['filename'] ?? '';
@@ -197,16 +194,6 @@ if (!is_array($tags)) {
                     <?php echo languageString('general.edit'); ?>
                   </button>
 
-                  <?php if ($licensed && isAI_active()) { ?>
-                    <button
-                      type="button"
-                      id="generate_text"
-                      command="show-modal"
-                      commandfor="confirmAiModal"
-                      class="text-xs px-2 py-1 rounded border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10 whitespace-nowrap">
-                      <?php echo languageString('image.generate_ai_text'); ?>
-                    </button>
-                  <?php } ?>
                 </div>
               </div>
 
@@ -582,74 +569,6 @@ if (!is_array($tags)) {
                      sm:ml-3 sm:mt-0 sm:w-auto dark:bg-red-500 dark:hover:bg-red-400">
               <?php echo languageString('general.cancel'); ?>
             </button>
-          </div>
-
-        </el-dialog-panel>
-      </div>
-    </dialog>
-  </el-dialog>
-
-  <!-- AI Confirm Modal -->
-  <el-dialog>
-    <dialog id="confirmAiModal" class="backdrop:bg-transparent">
-      <el-dialog-backdrop class="fixed inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-200 ease-out data-closed:opacity-0"></el-dialog-backdrop>
-
-      <div tabindex="0" class="fixed inset-0 flex items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
-        <el-dialog-panel
-          class="relative w-full transform overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl transition-all
-                 data-closed:translate-y-4 data-closed:opacity-0
-                 data-enter:duration-300 data-enter:ease-out
-                 data-leave:duration-200 data-leave:ease-in
-                 sm:my-8 sm:w-full sm:max-w-lg sm:p-6
-                 data-closed:sm:translate-y-0 data-closed:sm:scale-95
-                 dark:bg-black dark:outline dark:-outline-offset-1 dark:outline-white/10">
-
-          <div class="absolute top-0 right-0 hidden pt-4 pr-4 sm:block">
-            <button type="button" command="close" commandfor="confirmAiModal"
-              class="rounded-md bg-white text-gray-400 hover:text-gray-500
-                     focus:outline-2 focus:outline-offset-2 focus:outline-cyan-600
-                     dark:bg-black dark:hover:text-gray-300 dark:focus:outline-white">
-              <span class="sr-only">Close</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="size-6">
-                <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-          </div>
-
-          <div class="sm:flex sm:items-start">
-            <div class="mx-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:size-10 dark:bg-red-500/10">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="size-6 text-red-600 dark:text-red-400">
-                <path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71
-                         c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378
-                         c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126Z
-                         M12 15.75h.007v.008H12v-.008Z"
-                      stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-
-            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-              <h3 class="text-base font-semibold text-gray-900 dark:text-white">
-                <?php echo languageString('image.generate.title'); ?>
-              </h3>
-              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                <?php echo languageString('image.generate.text'); ?>
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-            <button type="button" command="close" commandfor="confirmAiModal"
-              class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-500
-                     sm:ml-3 sm:w-auto dark:bg-red-500 dark:hover:bg-red-400">
-              <?php echo languageString('general.cancel'); ?>
-            </button>
-
-            <a href="backend_api/ai_img_text.php?file=<?php echo urlencode($image_url); ?>"
-               class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring-1 inset-ring-gray-300
-                      hover:bg-gray-50 sm:mt-0 sm:w-auto
-                      dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20">
-              <?php echo languageString('image.generate.btn'); ?>
-            </a>
           </div>
 
         </el-dialog-panel>

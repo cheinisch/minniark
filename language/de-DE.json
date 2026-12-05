@@ -73,8 +73,6 @@
             "nav": "Navigation",
             "plugin": "Plugins",
             "export_import": "Export / Import",
-            "ai": "KI",
-            "additionalmenu": "Zusätzliche Funktionen",
             "update": "Update"
         },
         "theme": {
@@ -114,11 +112,6 @@
                 "error_toomany": "ZIP enthält zu viele Dateien.",
                 "error_exists": "Ein Theme mit diesem Namen ist bereits installiert."
             }
-        },
-        "ai": {
-            "title": "KI-Informationen",
-            "description": "Einige KI-Informationen",
-            "select": "KI auswählen"
         },
         "personal": {
             "title": "Persönliche Informationen",
@@ -298,7 +291,6 @@
         }
     },
     "image": {
-        "generate_ai_text": "KI-Text generieren",
         "rating": "Bildbewertung",
         "edit": "Bild bearbeiten",
         "delete": "Bild löschen",
@@ -314,11 +306,6 @@
         "drop_or_click": "Datei hier ablegen oder klicken",
         "choose_files": "Dateien auswählen",
         "upload_hint": "Bilduploader",
-        "generate": {
-            "btn": "KI-Text generieren",
-            "title": "KI-Text generieren",
-            "text": "Bist du sicher, dass du deinen Account deaktivieren möchtest? Alle Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
-        },
         "title": "Titel",
         "description": "Beschreibung",
         "upload_file_label": "Dateien hochladen",

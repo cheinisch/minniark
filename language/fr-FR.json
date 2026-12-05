@@ -73,8 +73,6 @@
             "nav": "Navigation",
             "plugin": "Plugins",
             "export_import": "Exporter / Importer",
-            "ai": "IA",
-            "additionalmenu": "Fonctions supplémentaires",
             "update": "Mise à jour"
         },
         "theme": {
@@ -114,11 +112,6 @@
                 "error_toomany": "Le ZIP contient trop de fichiers.",
                 "error_exists": "Un thème portant ce nom est déjà installé."
             }
-        },
-        "ai": {
-            "title": "Informations IA",
-            "description": "Quelques informations sur l’IA",
-            "select": "Sélectionner une IA"
         },
         "personal": {
             "title": "Informations personnelles",
@@ -298,7 +291,6 @@
         }
     },
     "image": {
-        "generate_ai_text": "Générer un texte IA",
         "rating": "Note de l’image",
         "edit": "Modifier l’image",
         "delete": "Supprimer l’image",
@@ -314,11 +306,6 @@
         "drop_or_click": "Déposer un fichier ici ou cliquer",
         "choose_files": "Choisir les fichiers",
         "upload_hint": "Téléverseur d’images",
-        "generate": {
-            "btn": "Générer un texte IA",
-            "title": "Générer un texte IA",
-            "text": "Êtes-vous sûr de vouloir désactiver votre compte ? Toutes vos données seront supprimées définitivement. Cette action est irréversible."
-        },
         "title": "Titre",
         "description": "Description",
         "upload_file_label": "Téléverser des fichiers",

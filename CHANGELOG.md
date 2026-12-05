@@ -8,6 +8,7 @@
 ### Added
 - Page layouts `wide`, `hero` and `overview` (cards of the subpages) for both bundled themes; templates get `page.children`
 - Layout `item` for blog posts, as in Grav
+- `map` and `timeline` can be selected as layout for any page
 - One editor for pages, blog posts, blog, map and timeline in the "New Pages" view, with tabs for editor, settings and advanced options
 - Dashboard menu item "New Pages" (work in progress) with a collapsible, searchable page tree and actions to view, add, edit and delete pages
 - Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/parent/child`)

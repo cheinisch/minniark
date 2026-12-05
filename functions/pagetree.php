@@ -288,13 +288,14 @@ function template_url(string $template): string
 
 function system_url(array $page): ?string
 {
-    return isset(SYSTEM_PAGES[$page['template'] ?? '']) ? page_url($page['slug']) : null;
+    // pages that only reuse the map or timeline layout (extra_view) are normal pages
+    return isset(SYSTEM_PAGES[$page['template'] ?? '']) && empty($page['extra_view']) ? page_url($page['slug']) : null;
 }
 
 function system_page(array $pages, string $template): ?array
 {
     foreach ($pages as $page) {
-        if (($page['template'] ?? '') === $template) return $page;
+        if (($page['template'] ?? '') === $template && empty($page['extra_view'])) return $page;
     }
     return null;
 }

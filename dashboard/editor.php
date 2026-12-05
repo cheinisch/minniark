@@ -208,7 +208,8 @@
 						$theme = basename(get_settings_array_data()['theme'] ?? 'basic');
 						// item.twig is the post layout, as in Grav
 						$postLayouts = $isPost && is_file(__DIR__ . "/../userdata/template/$theme/item.twig") ? ['item'] : [];
-						$layouts = array_unique(array_filter(array_merge($postLayouts, theme_page_layouts(), [$current])));
+						$viewLayouts = $isPost ? [] : ['map', 'timeline'];
+						$layouts = array_unique(array_filter(array_merge($postLayouts, $viewLayouts, theme_page_layouts(), [$current])));
 						$hasChildren = $edit !== null && in_array($edit, array_column($pages, 'parent'), true);
 						$images = array_map('basename', glob(__DIR__ . '/../userdata/content/images/*.{jpg,jpeg,png,gif,webp,JPG,JPEG,PNG}', GLOB_BRACE) ?: []);
 					?>

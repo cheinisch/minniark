@@ -79,7 +79,15 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
     $page = $pages[$isPageRoute ? $uri : substr($uri, 2)];
 
     if (isset(SYSTEM_PAGES[$page['template'] ?? ''])) {
+        // an additional map or timeline page is only public when published
+        if (!empty($page['extra_view']) && !$page['is_published']) {
+            http_response_code(404);
+            echo $twig->render('404.twig', $data);
+            exit;
+        }
+
         // rendered by the matching route in index.php
+        $viewPage = $page;
         $uri = $page['template'];
     } else {
         if (!$page['is_published']) {

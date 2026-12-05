@@ -389,6 +389,8 @@
         }
     },
     "page": {
+        "layout": "Mise en page",
+        "layout_default": "Par défaut",
         "post_label": "Article",
         "new_post": "Nouvel article",
         "show_posts": "Articles du blog",

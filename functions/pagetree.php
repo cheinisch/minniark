@@ -1,5 +1,8 @@
 <?php
 
+// The Markdown file name selects the theme layout (gallery.md -> gallery.twig, default.md -> page.twig).
+// Frontmatter "template:" overrides it.
+//
 // Grav-style page storage:
 // userdata/content/page/[NN.]<slug>/default.md (YAML frontmatter + Markdown), nested folders are subpages.
 // A numeric folder prefix sets the order and shows the page in the automatic menu.
@@ -32,6 +35,19 @@ function page_parse_file(string $file): ?array
     return ['meta' => is_array($meta) ? $meta : [], 'content' => ltrim($m[2], "\r\n")];
 }
 
+/** The Markdown file of a page folder; default.md wins if there are several. */
+function page_file(string $dir, string $slug): ?string
+{
+    // not yet migrated folder of the former layout
+    if (is_file("$dir/$slug.yml")) return null;
+    if (is_file("$dir/default.md")) return "$dir/default.md";
+
+    foreach (scandir($dir) as $file) {
+        if (preg_match('/^[a-z0-9_\-]+\.md$/', $file)) return "$dir/$file";
+    }
+    return null;
+}
+
 function page_write_file(string $file, array $meta, string $content): bool
 {
     $yaml = Yaml::dump($meta, 2, 4);
@@ -59,14 +75,18 @@ function page_tree(string $dir = '', string $parent = ''): array
         $slug = $m[2];
         $route = $parent === '' ? $slug : "$parent/$slug";
 
-        $file = "$dir/$folder/default.md";
-        $parsed = is_file($file) ? page_parse_file($file) : null;
+        $file = page_file("$dir/$folder", $slug);
+        $parsed = $file === null ? null : page_parse_file($file);
         if ($parsed === null) continue;
 
         $meta = $parsed['meta'];
         $created = $meta['created_at'] ?? '1970-01-01';
 
+        $name = basename($file, '.md');
+
         $pages[$route] = array_merge($meta, [
+            'template' => (string) ($meta['template'] ?? ($name === 'default' ? '' : $name)),
+            'file' => $file,
             'title' => (string) ($meta['title'] ?? ucfirst($slug)),
             'created_at' => is_int($created) ? date('Y-m-d', $created) : (string) $created,
             'cover' => (string) ($meta['cover'] ?? ''),
@@ -175,18 +195,31 @@ function page_store(?string $original, string $slug, string $parent, ?int $order
     $parentDir = $parent === '' ? pages_base_dir() : $pages[$parent]['dir'];
     $dir = $parentDir . '/' . ($order === null ? $unique : sprintf('%02d.%s', $order, $unique));
 
+    // a "template" entry renames the Markdown file
+    $template = $meta['template'] ?? null;
+    unset($meta['template']);
+
     if ($current === null) {
         if (file_exists($dir) || !mkdir($dir, 0755, true)) return null;
         $existing = [];
+        $name = 'default.md';
     } else {
-        $existing = page_parse_file($current['dir'] . '/default.md')['meta'] ?? [];
+        $existing = page_parse_file($current['file'])['meta'] ?? [];
+        $name = basename($current['file']);
         if ($dir !== $current['dir'] && (file_exists($dir) || !rename($current['dir'], $dir))) return null;
+    }
+
+    if ($template !== null && preg_match('/^[a-z0-9_\-]*$/', $template)) {
+        $newName = ($template === '' ? 'default' : $template) . '.md';
+        if ($newName !== $name && is_file("$dir/$name") && !rename("$dir/$name", "$dir/$newName")) return null;
+        $name = $newName;
+        unset($existing['template']);
     }
 
     $meta = array_merge($existing, $meta);
     $meta['created_at'] = $meta['created_at'] ?? date('Y-m-d');
 
-    return page_write_file("$dir/default.md", $meta, $content) ? $route : null;
+    return page_write_file("$dir/$name", $meta, $content) ? $route : null;
 }
 
 // Blog posts are the direct subpages of the page with "template: blog".
@@ -206,9 +239,9 @@ function create_blog_page(array $pages): ?string
         $slug = "blog-$i";
     }
 
-    $meta = ['title' => 'Blog', 'template' => 'blog', 'created_at' => date('Y-m-d'), 'is_published' => true];
+    $meta = ['title' => 'Blog', 'created_at' => date('Y-m-d'), 'is_published' => true];
 
-    return mkdir("$base/$slug", 0755, true) && page_write_file("$base/$slug/default.md", $meta, '') ? $slug : null;
+    return mkdir("$base/$slug", 0755, true) && page_write_file("$base/$slug/blog.md", $meta, '') ? $slug : null;
 }
 
 /** @return array<string, array> posts keyed by their slug, newest first */
@@ -282,8 +315,8 @@ function ensure_system_pages(): void
             $slug = "$template-$i";
         }
 
-        $meta = ['title' => $title, 'template' => $template, 'created_at' => date('Y-m-d'), 'is_published' => true];
-        if (mkdir("$base/$slug", 0755)) page_write_file("$base/$slug/default.md", $meta, '');
+        $meta = ['title' => $title, 'created_at' => date('Y-m-d'), 'is_published' => true];
+        if (mkdir("$base/$slug", 0755)) page_write_file("$base/$slug/$template.md", $meta, '');
     }
 
     flock($lock, LOCK_UN);

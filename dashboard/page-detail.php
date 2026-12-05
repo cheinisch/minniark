@@ -25,6 +25,7 @@
       'cover'        => "",
       'parent'       => '',
       'order'        => null,
+      'template'     => '',
     ];
   }
 ?>
@@ -260,6 +261,21 @@
                          class="mt-1 block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
                   <p class="mt-1 text-xs text-black/60 dark:text-gray-400"><?php echo languageString('page.order_hint'); ?></p>
                 </div>
+
+                <!-- Layout -->
+                <?php if (system_url($page) === null):
+                  $current = $page['template'] === 'default' ? '' : (string) $page['template'];
+                  $layouts = array_unique(array_filter(array_merge(theme_page_layouts(), [$current]))); ?>
+                <div class="sm:col-span-4">
+                  <label for="template" class="block text-xs font-medium"><?php echo languageString('page.layout'); ?></label>
+                  <select name="template" id="template" class="mt-1 block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+                    <option value=""><?php echo languageString('page.layout_default'); ?></option>
+                    <?php foreach ($layouts as $layout): ?>
+                      <option value="<?php echo htmlspecialchars($layout); ?>" <?php echo $layout === $current ? 'selected' : ''; ?>><?php echo htmlspecialchars($layout); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <?php endif; ?>
 
                 <!-- Content -->
                 <div class="col-span-full">

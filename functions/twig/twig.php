@@ -93,14 +93,20 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
             $page = post_list($pages)[basename($page['slug'])];
         }
 
-        unset($page['dir']);
+        // layout from the Markdown file name, falling back to the standard template
+        $fallback = $isPost ? 'post.twig' : 'page.twig';
+        $layout = $page['template'];
+        $layout = preg_match('/^[a-z0-9_\-]+$/', $layout) && !in_array($layout, ['', 'default', 'item'], true)
+            && $twig->getLoader()->exists("$layout.twig") ? "$layout.twig" : $fallback;
+
+        unset($page['dir'], $page['file']);
         $page['content'] = (new Parsedown())->text($page['content']);
         $page['cover'] = get_cacheimage($page['cover']);
 
         $data[$isPost ? 'post' : 'page'] = $page;
         $data['title'] = $page['title'];
 
-        echo $twig->render($isPost ? 'post.twig' : 'page.twig', $data);
+        echo $twig->render($layout, $data);
         exit;
     }
 }

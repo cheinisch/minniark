@@ -388,6 +388,8 @@
         }
     },
     "page": {
+        "layout": "Layout",
+        "layout_default": "Default",
         "post_label": "Post",
         "new_post": "New post",
         "show_posts": "Blog posts",

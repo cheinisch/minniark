@@ -28,6 +28,9 @@ $orderInput = trim($_POST['order'] ?? '');
 $order = ctype_digit($orderInput) ? (int) $orderInput : null;
 
 $meta = ['title' => $title, 'cover' => $cover, 'is_published' => $isPublished];
+if (isset($_POST['template'])) {
+    $meta['template'] = trim($_POST['template']);
+}
 
 $route = page_store($original === '' ? null : $original, basename($foldername), $parent, $order, $meta, $content);
 

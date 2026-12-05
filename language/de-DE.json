@@ -389,6 +389,8 @@
         }
     },
     "page": {
+        "layout": "Layout",
+        "layout_default": "Standard",
         "post_label": "Post",
         "new_post": "Neuer Post",
         "show_posts": "Blogposts",

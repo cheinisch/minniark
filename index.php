@@ -88,7 +88,7 @@ include ('functions/twig/twig.php');
 if (array_key_exists($uri, $routes)) {
     // title and text of blog, map and timeline come from their page
     if (isset(SYSTEM_PAGES[$uri]) && ($systemPage = system_page(page_tree(), $uri)) !== null) {
-        unset($systemPage['dir']);
+        unset($systemPage['dir'], $systemPage['file']);
         $systemPage['content'] = (new Parsedown())->text($systemPage['content']);
         $data['page'] = $systemPage;
         $data['title'] = $systemPage['title'];

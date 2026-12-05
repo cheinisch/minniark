@@ -1,0 +1,12 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<section class="wide">
+    <h1>{{ album.title }}</h1>
+    <div class="text">{{ album.description|raw }}</div>
+    <ul class="photos">
+        {% for image in album.images %}
+        <li><a href="{{ image.url }}"><img src="{{ image.file }}" alt="{{ image.title }}" loading="lazy"></a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

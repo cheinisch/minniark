@@ -31,7 +31,7 @@ No database: all content and configuration live as YAML, Markdown and JSON files
 | `functions/twig/twig.php` | Builds the shared `$data` array passed to every Twig render, plugin Twig hooks |
 | `app/classes/` | Non-namespaced classes (`Images`, `Releasenotes`), loaded by `app/autoload.php` (class name = file name) |
 | `language/*.json` | UI translations (`en-US`, `de-DE`, `fr-FR`) |
-| `userdata/template/<theme>/` | Themes (Twig + `theme.json` + `image.png` preview). Bundled: `minniark_basic`, `minniark_boilerplate` |
+| `userdata/template/<theme>/` | Themes (Twig + `theme.json` + `image.png` preview). Bundled: `minniark_studio` (default), `minniark_basic`, `minniark_boilerplate` |
 | `userdata/plugins/<plugin>/` | Plugins (`plugin.json` with `enabled`, optional `routes.php`) |
 | `userdata/config/`, `userdata/content/` | Runtime config and content — **git-ignored**, created by the installer |
 | `cache/images/`, `cache/pages/` | Generated image thumbnails and Twig cache — git-ignored |

@@ -1,0 +1,36 @@
+{% extends "components/layout.twig" %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+{% endblock %}
+{% block content %}
+<section class="wide">
+    <h1>{{ page.title|default('Map') }}</h1>
+    {% if page.content|default('') %}<div class="text">{{ page.content|raw }}</div>{% endif %}
+    <div id="map"></div>
+</section>
+<script>
+    (() => {
+        const points = {{ points|default([])|json_encode(constant('JSON_HEX_TAG'))|raw }};
+        const map = L.map('map').setView([50, 10], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+
+        const markers = L.markerClusterGroup();
+        points.filter(p => p.lat && p.lng).forEach(p => {
+            const popup = document.createElement('div');
+            const title = document.createElement('strong');
+            const image = document.createElement('img');
+            title.textContent = p.title;
+            image.src = p.image;
+            image.style.cssText = 'display:block;max-width:200px';
+            popup.append(title, image);
+            markers.addLayer(L.marker([p.lat, p.lng]).bindPopup(popup));
+        });
+        map.addLayer(markers);
+        if (markers.getLayers().length) map.fitBounds(markers.getBounds(), { padding: [50, 50], maxZoom: 15 });
+    })();
+</script>
+{% endblock %}

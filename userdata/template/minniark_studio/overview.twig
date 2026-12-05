@@ -1,0 +1,8 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<section class="wide">
+    <h1>{{ page.title }}</h1>
+    <div class="text">{{ page.content|raw }}</div>
+    {% include "components/cards.twig" with { items: page.children|default([]) } %}
+</section>
+{% endblock %}

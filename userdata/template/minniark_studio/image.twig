@@ -1,0 +1,10 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<figure class="single">
+    <img src="{{ image.file }}" alt="{{ image.title }}">
+    <figcaption>
+        <h1>{{ image.title }}</h1>
+        <div class="text">{{ image.description|raw }}</div>
+    </figcaption>
+</figure>
+{% endblock %}

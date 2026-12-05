@@ -1,0 +1,7 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<div class="hero"{% if page.cover %} style="background-image: url('{{ page.cover|e('css') }}')"{% endif %}>
+    <h1>{{ page.title }}</h1>
+</div>
+<div class="narrow text">{{ page.content|raw }}</div>
+{% endblock %}

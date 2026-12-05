@@ -1,0 +1,7 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<section class="wide">
+    <h1>{{ page.title|default('Collections') }}</h1>
+    {% include "components/cards.twig" with { items: collections|default([]) } %}
+</section>
+{% endblock %}

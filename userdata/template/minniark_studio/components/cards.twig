@@ -1,0 +1,12 @@
+{# items: list with url, title, cover and optionally excerpt #}
+<ul class="grid">
+    {% for item in items %}
+    <li>
+        <a class="card" href="{{ item.url }}">
+            {% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% endif %}
+            <h2>{{ item.title }}</h2>
+            {% if item.excerpt is defined and item.excerpt %}<p>{{ item.excerpt }}</p>{% endif %}
+        </a>
+    </li>
+    {% endfor %}
+</ul>

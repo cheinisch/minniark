@@ -41,7 +41,7 @@ if (!saveNewUser($username, $email, $password,$userrole)) {
 $settingsPath = __DIR__ . '/../../userdata/config/settings.yml';
 $settings = [
     'site_title' => $sitename,
-    'theme' => 'minniark_basic',
+    'theme' => 'minniark_studio',
     'language' => 'en-US',
     'show_upload_dates' => false,
     'default_image_size' => 'L',

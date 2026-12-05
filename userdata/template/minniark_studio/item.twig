@@ -1,0 +1,16 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+{% set entry = post ?? page %}
+<article class="narrow">
+    <header class="meta">
+        {% set date = entry.published_at|default(entry.created_at|default('')) %}
+        {% if date %}<time datetime="{{ date }}">{{ date|date('d.m.Y') }}</time>{% endif %}
+        <h1>{{ entry.title }}</h1>
+    </header>
+    {% if entry.cover %}<img class="cover" src="{{ entry.cover }}" alt="">{% endif %}
+    <div class="text">{{ entry.content|raw }}</div>
+    {% if entry.tags|default([]) %}
+    <ul class="tags">{% for tag in entry.tags %}<li>{{ tag }}</li>{% endfor %}</ul>
+    {% endif %}
+</article>
+{% endblock %}

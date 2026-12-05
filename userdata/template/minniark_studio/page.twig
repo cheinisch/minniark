@@ -1,0 +1,8 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<article class="narrow">
+    {% if page.cover %}<img class="cover" src="{{ page.cover }}" alt="">{% endif %}
+    <h1>{{ page.title }}</h1>
+    <div class="text">{{ page.content|raw }}</div>
+</article>
+{% endblock %}

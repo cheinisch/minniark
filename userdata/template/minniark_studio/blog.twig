@@ -1,0 +1,19 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<section class="narrow">
+    <h1>{{ page.title|default('Blog') }}</h1>
+    {% if page.content|default('') %}<div class="text">{{ page.content|raw }}</div>{% endif %}
+    {% for post in posts %}
+    <article class="teaser">
+        {% if post.cover %}<a href="{{ post.url }}" tabindex="-1" aria-hidden="true"><img src="{{ post.cover }}" alt="" loading="lazy"></a>{% endif %}
+        <div>
+            <time datetime="{{ post.date }}">{{ post.date|date('d.m.Y') }}</time>
+            <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+            {{ post.excerpt|raw }}
+        </div>
+    </article>
+    {% else %}
+    <p>No posts yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}

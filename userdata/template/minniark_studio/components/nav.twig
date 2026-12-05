@@ -1,0 +1,21 @@
+<header class="site-header">
+    <a class="site-title" href="/">{{ site_title }}</a>
+    <input type="checkbox" id="menu-toggle" aria-label="Menu">
+    <label for="menu-toggle" class="menu-button" aria-hidden="true">&#9776;</label>
+    <nav>
+        <ul>
+            {% for item in navItems %}
+            <li>
+                <a href="{{ item.url }}">{{ item.title }}</a>
+                {% if item.children is defined and item.children %}
+                <ul>
+                    {% for child in item.children %}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</header>

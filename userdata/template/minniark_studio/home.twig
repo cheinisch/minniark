@@ -1,0 +1,13 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+{% if home_image|default('') %}
+<img class="full" src="{{ home_image }}" alt="">
+{% elseif home_images|default([]) %}
+<img class="full" src="{{ (home_images|first).file }}" alt="">
+{% endif %}
+<section class="narrow">
+    <h1>{{ headline|default(site_title) }}</h1>
+    {% if sub_headline|default('') %}<p class="lead">{{ sub_headline }}</p>{% endif %}
+    <div class="text">{{ content|default('') }}</div>
+</section>
+{% endblock %}

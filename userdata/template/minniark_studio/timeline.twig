@@ -1,0 +1,19 @@
+{% extends "components/layout.twig" %}
+{% block content %}
+<section class="wide">
+    <h1>{{ page.title|default('Timeline') }}</h1>
+    {% if page.content|default('') %}<div class="text">{{ page.content|raw }}</div>{% endif %}
+    <ul class="photos">
+        {% for image in timeline|default([]) %}
+        <li><a href="{{ image.url }}"><img src="{{ image.thumb.l }}" alt="{{ image.title }}" loading="lazy"></a></li>
+        {% endfor %}
+    </ul>
+    {% if pagination is defined %}
+    <nav class="pagination">
+        {% if pagination.has_prev %}<a href="?page={{ pagination.current - 1 }}">&larr; Previous</a>{% endif %}
+        <span>Page {{ pagination.current }} of {{ pagination.total }}</span>
+        {% if pagination.has_next %}<a href="?page={{ pagination.current + 1 }}">Next &rarr;</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

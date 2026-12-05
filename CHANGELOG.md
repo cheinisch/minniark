@@ -3,7 +3,7 @@
 > [!NOTE]
 > You find a complete Changelog here [.changelog/Changelog.md](https://github.com/cheinisch/minniark/blob/main/.changelog/Changelog.md)
 
-## [Unreleased]
+## [2026.12.0]
 
 ### Changed
 - Removed the old page and blog editors; everything is edited on the "Pages" screen

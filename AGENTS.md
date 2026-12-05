@@ -111,7 +111,7 @@ This is a public, self-hosted app — treat every endpoint as internet-facing.
 
 ## Dependencies
 
-`vendor/` is committed on purpose (it is listed in `.gitignore` but tracked): the release ZIP is built straight from the
+`vendor/` is committed on purpose: the release ZIP is built straight from the
 repo, and users install by uploading files without running Composer. After `composer update`/`require`, commit both
 `composer.lock` and the changed `vendor/` files. Note upgraded packages in the CHANGELOG.
 

@@ -12,8 +12,6 @@ backup/
 cache/images/
 cache/pages/
 
-# Composer dependencies
-vendor/
 
 # Upload log (generated at runtime)
 api/upload_log.txt

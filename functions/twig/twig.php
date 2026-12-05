@@ -639,6 +639,11 @@ if ($uri === 'home' || $uri === '') {
                 }
             }
 
+            $media = get_latest_media();
+            $data['latest_posts'] = get_latest_posts();
+            $data['latest_albums'] = $media['albums'];
+            $data['latest_images'] = $media['images'];
+
             echo $twig->render('home.twig', $data);
             exit;
     }

@@ -10,6 +10,7 @@
   with the old structure keep working
 
 ### Added
+- The start page template gets `latest_posts`, `latest_albums` and `latest_images`
 - Theme blueprints: `blueprints/<layout>.yaml` adds fields to the editor, saved in the page frontmatter
 - New theme `minniark_studio`, the default for new installations, with a map and a monthly timeline
 - Page layout `overview` (cards of the subpages) for the bundled themes; templates get `page.children`

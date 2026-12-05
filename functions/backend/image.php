@@ -1017,7 +1017,7 @@ function renderImageGallery($filterYear = null, $filterRating = null, $filterTag
 /**
  * Länder-Liste rendern:
  * - Liest alle *.yml im Bilderverzeichnis
- * - Falls GPS vorhanden und kein CountryCode: via Nominatim ermitteln und in YAML (uppercased) speichern
+ * - Keine Netzabfragen: fehlende Codes ergänzt geocode_missing_countries() im Hintergrund
  * - Zählt pro ISO2-Code (DE, FR, US, ...) – „UN“ für unbekannt
  * - Rendert Liste; Label per Sprachdatei (Fallback: Code)
  *
@@ -1050,32 +1050,6 @@ function getCountries(bool $mobile): void
 
         // Aktuellen CountryCode lesen (erwartet 2 Buchstaben)
         $countryCode = $exif['CountryCode'] ?? null;
-
-        // GPS-Koordinaten vorhanden?
-        $lat = isset($exif['GPS']['latitude'])  ? (float)$exif['GPS']['latitude']  : null;
-        $lon = isset($exif['GPS']['longitude']) ? (float)$exif['GPS']['longitude'] : null;
-
-        // Nur wenn kein valider Code vorhanden und GPS sinnvoll ist -> reverse geocoding
-        $needsLookup = !($countryCode && is_string($countryCode) && strlen(trim($countryCode)) === 2 && ctype_alpha($countryCode));
-        $hasCoords   = ($lat !== null && $lon !== null && ($lat !== 0.0 || $lon !== 0.0));
-
-        if ($needsLookup && $hasCoords) {
-            $code = nominatim_country_code($lat, $lon); // lowercase oder null
-            if ($code) {
-                // In YAML NUR den Ländercode (uppercase) persistieren
-                $yaml['image'] = $yaml['image'] ?? [];
-                $yaml['image']['exif'] = $yaml['image']['exif'] ?? [];
-                $yaml['image']['exif']['CountryCode'] = strtoupper($code);
-                $yaml['image']['updated_at'] = date('Y-m-d H:i:s');
-
-                try {
-                    file_put_contents($filePath, Yaml::dump($yaml, 2, 4), LOCK_EX);
-                    $countryCode = $yaml['image']['exif']['CountryCode'];
-                } catch (Exception $e) {
-                    error_log("Fehler beim Speichern CountryCode in $filePath: " . $e->getMessage());
-                }
-            }
-        }
 
         // Zählen (nur gültige ISO2); sonst „UN“
         if (is_string($countryCode)) {
@@ -1127,6 +1101,66 @@ function getCountries(bool $mobile): void
 
 
 /**
+ * Looks up the country of up to $limit photos that have GPS data but no CountryCode.
+ * Failed lookups are skipped for a day.
+ *
+ * @return array{updated: int, remaining: int}
+ */
+function geocode_missing_countries(int $limit = 3): array
+{
+    $updated = 0;
+    $lookups = 0;
+    $remaining = 0;
+
+    foreach (glob(__DIR__ . '/../../userdata/content/images/*.yml') ?: [] as $file) {
+        try {
+            $yaml = Yaml::parseFile($file);
+        } catch (Exception $e) {
+            error_log("Invalid image metadata $file: " . $e->getMessage());
+            continue;
+        }
+
+        $exif = $yaml['image']['exif'] ?? [];
+        $lat = (float) ($exif['GPS']['latitude'] ?? 0);
+        $lon = (float) ($exif['GPS']['longitude'] ?? 0);
+        if (preg_match('/^[a-z]{2}$/i', (string) ($exif['CountryCode'] ?? '')) || ($lat === 0.0 && $lon === 0.0)) continue;
+        if (nominatim_recently_failed($lat, $lon)) continue;
+
+        if ($lookups >= $limit) {
+            $remaining++;
+            continue;
+        }
+        $lookups++;
+
+        $code = nominatim_country_code($lat, $lon);
+        if ($code === null) continue;
+
+        $yaml['image']['exif']['CountryCode'] = strtoupper($code);
+        $yaml['image']['updated_at'] = date('Y-m-d H:i:s');
+        if (file_put_contents($file, Yaml::dump($yaml, 2, 4), LOCK_EX) !== false) $updated++;
+    }
+
+    return ['updated' => $updated, 'remaining' => $remaining];
+}
+
+/** Cache entry of a failed lookup is the time of the failure (int). */
+function nominatim_recently_failed(float $lat, float $lon): bool
+{
+    $file = __DIR__ . '/../../cache/geocode_country.json';
+    $cache = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+    $entry = $cache[number_format($lat, 4, '.', '') . ',' . number_format($lon, 4, '.', '')] ?? null;
+
+    return is_int($entry) && $entry > time() - 86400;
+}
+
+/** Remembers a failed lookup so it is not repeated on every call. */
+function nominatim_remember_failure(string $cacheFile, array $cache, string $key): void
+{
+    $cache[$key] = time();
+    @file_put_contents($cacheFile, json_encode($cache, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+/**
  * Reverse-Geocoding via OSM Nominatim → ISO2-Ländercode (lowercase) oder null.
  * - JSON-Disk-Cache (cache/geocode_country.json)
  * - in-memory Cache (static)
@@ -1161,8 +1195,8 @@ function nominatim_country_code(float $lat, float $lon): ?string
         }
     }
 
-    if (!empty($diskCache[$key])) {
-        $code = is_string($diskCache[$key]) ? $diskCache[$key] : null;
+    if (!empty($diskCache[$key]) && is_string($diskCache[$key])) {
+        $code = $diskCache[$key];
         $memCache[$key] = $code;
         return $code;
     }
@@ -1175,7 +1209,7 @@ function nominatim_country_code(float $lat, float $lon): ?string
     }
 
     $url = "https://nominatim.openstreetmap.org/reverse?format=json&lat={$latKey}&lon={$lonKey}&zoom=3&addressdetails=1";
-    $ua  = 'Minniark-Media/1.0 (+contact@example.com)'; // <--- bitte echte Kontaktadresse setzen
+    $ua  = 'Minniark/1.0 (+https://minniark.app)'; // Nominatim requires an identifying User-Agent
     $opts = [
         'http' => [
             'header'  => "User-Agent: $ua\r\nAccept: application/json\r\n",
@@ -1204,6 +1238,7 @@ function nominatim_country_code(float $lat, float $lon): ?string
 
     if ($json === false) {
         error_log("Nominatim: kein Response für $key");
+        nominatim_remember_failure($cacheFile, $diskCache, $key);
         return null;
     }
 
@@ -1214,6 +1249,7 @@ function nominatim_country_code(float $lat, float $lon): ?string
 
     $code = $data['address']['country_code'] ?? null;
     if (!is_string($code) || strlen($code) !== 2) {
+        nominatim_remember_failure($cacheFile, $diskCache, $key);
         return null;
     }
     $code = strtolower($code);

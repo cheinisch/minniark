@@ -560,6 +560,7 @@
 		</el-dialog>
 		<!-- delete image modal ende  --> 		 
 		<script src="js/album_collection.js"></script>
+		<script src="js/geocode.js"></script>
 		<script src="js/tailwind.js"></script>
 		<script src="js/profile_settings.js"></script>
         <script src="js/file_upload.js"></script>

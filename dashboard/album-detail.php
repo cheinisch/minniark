@@ -222,7 +222,7 @@
 
                   <div>
                     <label class="block text-sm font-medium text-gray-800 dark:text-gray-200"><?php echo languageString('general.description'); ?></label>
-                    <div data-md-editor data-toolbar='["bold","italic","heading","|","quote"]'>
+                    <div data-md-editor data-images="backend_api/media_list.php" data-toolbar='["bold","italic","heading","|","quote"]'>
                     <textarea
                       name="album-description"
                       rows="6"

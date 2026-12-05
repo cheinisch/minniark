@@ -17,6 +17,7 @@
 - Existing pages are converted automatically; the original files are kept in `userdata/content/page_backup/`
 
 ### Fixed
+- Markdown editor was missing (needs cheinisch/markdown-editor 1.1.0); it now also covers album and image descriptions and can insert images
 - Deleting pages did not work
 - Menu editor linked pages by title instead of their folder name
 

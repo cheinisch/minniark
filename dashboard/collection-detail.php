@@ -220,7 +220,7 @@ $albumTitle = $albumTitle ?? '';
 
                   <div>
                     <label class="block text-sm font-medium text-gray-900 dark:text-gray-200"><?php echo languageString('general.description'); ?></label>
-                    <div data-md-editor data-toolbar='["bold","italic","heading","|","quote"]'>
+                    <div data-md-editor data-images="backend_api/media_list.php" data-toolbar='["bold","italic","heading","|","quote"]'>
                     <textarea name="collection-description" rows="6"
                               class="mt-2 block w-full rounded-md bg-white/5 px-3 py-2 text-base text-gray-900 dark:text-white
                                      outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600

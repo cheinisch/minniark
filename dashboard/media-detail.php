@@ -81,6 +81,8 @@ if (!is_array($tags)) {
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <meta name="image-file" content="<?php echo htmlspecialchars($image_url); ?>">
   <?php echo csrf_head(); ?>
+  <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
+  <script src="../vendor/cheinisch/markdown-editor/public/md-editor.js"></script>
 </head>
 
 <body class="bg-white dark:bg-black">
@@ -394,10 +396,12 @@ if (!is_array($tags)) {
                 <label for="image-description-input" class="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   <?php echo languageString('image.description') ?: 'Description'; ?>
                 </label>
-                <textarea id="image-description-input" data-key="description" rows="6"
+                <div data-md-editor data-images="backend_api/media_list.php">
+<textarea id="image-description-input" data-key="description" rows="6"
                   class="mt-1 block w-full rounded border border-black/10 px-2 py-2 text-sm leading-6
                          text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/40
                          dark:bg-black dark:text-white dark:border-white/10 dark:placeholder-white/30"><?php echo htmlspecialchars($description); ?></textarea>
+</div>
               </div>
             </form>
           </div>

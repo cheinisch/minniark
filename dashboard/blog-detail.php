@@ -222,7 +222,7 @@
                 <div class="col-span-full">
                   <label for="content" class="block text-xs font-medium"><?php echo languageString('blog.content'); ?></label>
                   <div class="mt-1">
-                    <div data-md-editor data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","|","preview","fullscreen"]'>
+                    <div data-md-editor data-images="backend_api/media_list.php" data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","link","image","|","preview","fullscreen"]'>
                   <textarea name="content" id="content" rows="12"
                               class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600"><?php echo htmlspecialchars((string) $essay['content']); ?></textarea>
                   </div>

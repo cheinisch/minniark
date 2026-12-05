@@ -22,7 +22,9 @@
 		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 		<!--<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>-->
 	  <?php echo csrf_head(); ?>
-	</head>
+	  <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
+  <script src="../vendor/cheinisch/markdown-editor/public/md-editor.js"></script>
+</head>
 	<body class="bg-white dark:bg-black">
 		<el-dialog>
 			<dialog id="sidebar" class="backdrop:bg-transparent lg:hidden">
@@ -428,10 +430,12 @@
 
 					<div>
 					<label for="album-description" class="block text-sm font-medium text-gray-900 dark:text-gray-200">Album description</label>
-					<textarea name="album-description" id="album-description" rows="4"
+					<div data-md-editor data-images="backend_api/media_list.php">
+<textarea name="album-description" id="album-description" rows="4"
 								class="mt-2 block w-full rounded-md bg-white/5 px-3 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600
 									dark:bg-white/10 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500"
 								placeholder="Optional description"></textarea>
+</div>
 					</div>
 				</div>
 

@@ -6,7 +6,7 @@
 ## [Unreleased]
 
 ### Added
-- New theme `minniark_studio`, the default for new installations
+- New theme `minniark_studio`, the default for new installations, with a map and a monthly timeline
 - Page layouts `wide`, `hero` and `overview` (cards of the subpages) for both bundled themes; templates get `page.children`
 - Layout `item` for blog posts, as in Grav
 - The layout list offers every template of the active theme

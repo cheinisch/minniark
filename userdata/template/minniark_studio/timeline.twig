@@ -3,11 +3,24 @@
 <section class="wide">
     <h1>{{ page.title|default('Timeline') }}</h1>
     {% if page.content|default('') %}<div class="text">{{ page.content|raw }}</div>{% endif %}
-    <ul class="photos">
+    {# images arrive newest first; a new heading starts with every month #}
+    <ol class="timeline">
+        {% set month = '' %}
         {% for image in timeline|default([]) %}
-        <li><a href="{{ image.url }}"><img src="{{ image.thumb.l }}" alt="{{ image.title }}" loading="lazy"></a></li>
+        {% set current = image.date|date('F Y') %}
+        {% if current != month %}
+        <li class="timeline-month"><h2>{{ current }}</h2></li>
+        {% set month = current %}
+        {% endif %}
+        <li class="timeline-entry">
+            <time datetime="{{ image.date|date('Y-m-d') }}">{{ image.date|date('d.m.Y') }}</time>
+            <a href="{{ image.url }}">
+                <img src="/{{ image.thumb.l|trim('/', 'left') }}" alt="{{ image.title }}" loading="lazy">
+                <span>{{ image.title }}</span>
+            </a>
+        </li>
         {% endfor %}
-    </ul>
+    </ol>
     {% if pagination is defined %}
     <nav class="pagination">
         {% if pagination.has_prev %}<a href="?page={{ pagination.current - 1 }}">&larr; Previous</a>{% endif %}

@@ -54,3 +54,11 @@ footer { padding: 2rem; text-align: center; color: var(--muted); border-top: 1px
 .hero h1 { width: 100%; margin: 0; padding: 6rem clamp(1rem, 6vw, 6rem) 2rem; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
 .pagination { display: flex; justify-content: center; gap: 2rem; padding: 2rem 0; }
 #map { height: 70vh; position: relative; z-index: 1; }
+
+.timeline { list-style: none; margin: 0 auto; padding: 0 0 0 1.75rem; max-width: 46rem; border-left: 2px solid var(--line); }
+.timeline-month h2 { margin: 2.5rem 0 1rem; }
+.timeline-entry { position: relative; padding-bottom: 2rem; }
+.timeline-entry::before { content: ""; position: absolute; left: calc(-1.75rem - 7px); top: .4rem; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); border: 2px solid var(--bg); }
+.timeline-entry time { display: block; color: var(--muted); font-size: .85rem; margin-bottom: .5rem; }
+.timeline-entry a { display: block; text-decoration: none; }
+.timeline-entry img { width: 100%; border-radius: .25rem; }

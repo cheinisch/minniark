@@ -27,7 +27,7 @@ function buildPageMenu(array $pages, string $parent): array
         $url = system_url($page);
         if ($url !== null && !system_page_available($page['template'])) continue;
 
-        $item = ['title' => $page['title'], 'url' => $url ?? '/p/' . $route];
+        $item = ['title' => $page['title'], 'url' => $url ?? page_url($route)];
         $children = buildPageMenu($pages, $route);
         if ($children) $item['children'] = $children;
         $menu[] = $item;

@@ -53,58 +53,56 @@ foreach ($pluginDirs as $pluginDir) {
 $data['plugin'] = $pluginTwigData;
 $data['plugin_snippet'] = $pluginTwigSnippets;
 
-// Einzelne statische Seite: /p/<slug> bzw. /p/<eltern>/<slug>
-if (preg_match('#^p/([\w\-]+(?:/[\w\-]+)*)$#', $uri, $matches)) {
-    $page = page_find($matches[1]);
+// Seiten wie bei Grav: die URL entspricht dem Pfad im Seitenbaum
+$pages = page_tree();
+$blog = blog_route($pages);
+$isPageRoute = isset($pages[$uri]) && page_url($uri) === "/$uri";
+$target = null;
 
-    if ($page === null || !$page['is_published']) {
-        http_response_code(404);
-        echo $twig->render('404.twig', $data);
-        exit;
+if (!$isPageRoute) {
+    // former URLs: /p/<route>, /blog, /blog/<slug>, /map, /timeline
+    if (str_starts_with($uri, 'p/') && isset($pages[substr($uri, 2)])) {
+        $target = page_url(substr($uri, 2));
+    } elseif (isset(SYSTEM_PAGES[$uri])) {
+        $target = template_url($uri);
+    } elseif ($blog !== null && preg_match('#^blog/([\w\-]+)$#', $uri, $matches) && isset($pages["$blog/$matches[1]"])) {
+        $target = page_url("$blog/$matches[1]");
     }
 
-    // blog, map, timeline and posts keep their own URLs
-    $blog = blog_route(page_tree());
-    $target = system_url($page) ?? ($blog !== null && $page['parent'] === $blog ? '/blog/' . basename($page['slug']) : null);
-    if ($target !== null) {
-        header('Location: ' . $target, true, 301);
+    if ($target !== null && $target !== "/$uri") {
+        header('Location: ' . $target . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']), true, 301);
         exit;
     }
-
-    $Parsedown = new Parsedown();
-    unset($page['dir']);
-    $page['content'] = $Parsedown->text($page['content']);
-    $page['cover'] = get_cacheimage($page['cover']);
-
-    $data['page'] = $page;
-    $data['title'] = $page['title'];
-
-    echo $twig->render('page.twig', $data);
-    exit;
 }
 
+if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
+    $page = $pages[$isPageRoute ? $uri : substr($uri, 2)];
 
-// Dynamischer Blogpost: /blog/<slug>
-// Einzelner Blog-Post anhand des Slugs aus dem Verzeichnisnamen
-if (preg_match('#^blog/([\w\-]+)$#', $uri, $matches)) {
-    $post = post_list()[$matches[1]] ?? null;
+    if (isset(SYSTEM_PAGES[$page['template'] ?? ''])) {
+        // rendered by the matching route in index.php
+        $uri = $page['template'];
+    } else {
+        if (!$page['is_published']) {
+            http_response_code(404);
+            echo $twig->render('404.twig', $data);
+            exit;
+        }
 
-    if ($post === null || !$post['is_published']) {
-        http_response_code(404);
-        echo $twig->render('404.twig', $data);
+        $isPost = $blog !== null && $page['parent'] === $blog;
+        if ($isPost) {
+            $page = post_list($pages)[basename($page['slug'])];
+        }
+
+        unset($page['dir']);
+        $page['content'] = (new Parsedown())->text($page['content']);
+        $page['cover'] = get_cacheimage($page['cover']);
+
+        $data[$isPost ? 'post' : 'page'] = $page;
+        $data['title'] = $page['title'];
+
+        echo $twig->render($isPost ? 'post.twig' : 'page.twig', $data);
         exit;
     }
-
-    $parsedown = new Parsedown();
-    unset($post['dir']);
-    $post['content'] = $parsedown->text($post['content']);
-    $post['cover'] = get_cacheimage($post['cover']);
-
-    $data['post'] = $post;
-    $data['title'] = $post['title'];
-
-    echo $twig->render('post.twig', $data);
-    exit;
 }
 
 
@@ -556,7 +554,7 @@ if ($uri === 'home' || $uri === '') {
 
         case 'page':
             $slug = $home['startcontent'] ?? '';
-            header("Location: /p/" . urlencode($slug));
+            header("Location: " . page_url($slug));
             exit;
         case 'collection':
             exit;

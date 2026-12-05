@@ -93,7 +93,7 @@
                 if (!$show || ($systemPage !== null && (!$systemPage['is_published'] || $systemPage['order'] !== null))) {
                     continue;
                 }
-                $nav[] = ['title' => $systemPage['title'] ?? SYSTEM_PAGES[$template], 'url' => "/$template"];
+                $nav[] = ['title' => $systemPage['title'] ?? SYSTEM_PAGES[$template], 'url' => template_url($template)];
             }
 
             if ($hasCollection && $hasCollectionItems) {

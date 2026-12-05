@@ -108,23 +108,23 @@
         }
 
         if (timeline_enabled()) {
-            $urls[] = "$baseUrl/timeline";
+            $urls[] = $baseUrl . template_url('timeline');
         }
 
         if (map_enabled()) {
-            $urls[] = "$baseUrl/map";
+            $urls[] = $baseUrl . template_url('map');
         }        
 
         if (existPages()) {
             foreach (getPageSlugs() as $slug) {
-                $urls[] = "$baseUrl/p/" . implode('/', array_map('rawurlencode', explode('/', $slug)));
+                $urls[] = $baseUrl . page_url($slug);
             }
         }
 
         if (existEssays()) {
-            $urls[] = "$baseUrl/blog"; // ggf. dein Index-Pfad
+            $urls[] = $baseUrl . template_url('blog');
             foreach (getEssaySlugs() as $slug) {
-                $urls[] = "$baseUrl/blog/" . urlencode($slug);
+                $urls[] = $baseUrl . template_url('blog') . '/' . $slug;
             }
         }
 

@@ -6,12 +6,13 @@
 ## [Unreleased]
 
 ### Added
-- Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/p/parent/child`)
+- Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/parent/child`)
 - Parent page and menu position can be set in the page editor
 - Blog, map and timeline are pages too: title, text and menu position can be edited like any other page
 
 ### Changed
-- Blog posts are now subpages of a blog page (`template: blog`) and are listed together with the pages in the dashboard; existing posts are converted automatically and keep their `/blog/<slug>` URLs
+- Blog posts are now subpages of a blog page (`template: blog`) and are listed together with the pages in the dashboard; existing posts are converted automatically 
+- Page URLs follow the page tree like in Grav (`/about`, `/blog/my-post`); old `/p/...` links redirect
 - Existing pages are converted automatically; the original files are kept in `userdata/content/page_backup/`
 
 ### Fixed

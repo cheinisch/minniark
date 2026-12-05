@@ -58,7 +58,7 @@ function getBlogPosts(): array
             'cover' => get_cacheimage($post['cover']),
             'is_published' => true,
             'tags' => $post['tags'],
-            'url' => '/blog/' . $slug,
+            'url' => page_url($post['route']),
         ];
     }
 

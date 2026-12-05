@@ -233,11 +233,29 @@ function post_list(?array $pages = null): array
 // Blog, map and timeline are pages with a special template and a fixed URL.
 const SYSTEM_PAGES = ['blog' => 'Blog', 'map' => 'Map', 'timeline' => 'Timeline'];
 
+// first URL segments used by the application itself
+const RESERVED_SLUGS = ['home', 'albums', 'album', 'collection', 'collections', 'i', 'p', 'dashboard',
+    'api', 'app', 'cache', 'userdata', 'vendor', 'lib', 'functions', 'language', 'docker'];
+
+/** Public URL of a page. Pages with a reserved name stay below /p/. */
+function page_url(string $route): string
+{
+    $reserved = in_array(explode('/', $route)[0], RESERVED_SLUGS, true);
+
+    return ($reserved ? '/p/' : '/') . $route;
+}
+
+/** URL of a system page, /<template> as long as it does not exist yet. */
+function template_url(string $template): string
+{
+    $page = system_page(page_tree(), $template);
+
+    return $page === null ? "/$template" : page_url($page['slug']);
+}
+
 function system_url(array $page): ?string
 {
-    $template = $page['template'] ?? '';
-
-    return isset(SYSTEM_PAGES[$template]) ? "/$template" : null;
+    return isset(SYSTEM_PAGES[$page['template'] ?? '']) ? page_url($page['slug']) : null;
 }
 
 function system_page(array $pages, string $template): ?array
@@ -281,7 +299,7 @@ function page_entries(): array
     return array_filter($pages, fn($p) => $blog === null || $p['parent'] !== $blog);
 }
 
-/** Pages with their own content below /p/. */
+/** Pages that are neither blog, map nor timeline. */
 function static_pages(): array
 {
     return array_filter(page_entries(), fn($p) => system_url($p) === null);

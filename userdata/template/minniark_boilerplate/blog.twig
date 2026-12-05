@@ -16,7 +16,7 @@
             {% if posts is not empty %}                
                 {% for post in posts %}
                     <div class="blogpost">
-                        <h2><a href="/blog/{{ post.slug }}">{{ post.title }}</a></h2>
+                        <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
                         <article>
                             {% if post.excerpt %}
                                 <p class="excerpt">{{ post.excerpt|raw }}</p>

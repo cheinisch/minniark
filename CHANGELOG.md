@@ -6,6 +6,7 @@
 ## [Unreleased]
 
 ### Added
+- Dashboard menu item "New Pages" (work in progress) for building the new page structure
 - Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/parent/child`)
 - The Markdown file name selects the theme layout (`gallery.md` uses `gallery.twig`), also selectable in the page editor
 - Parent page and menu position can be set in the page editor

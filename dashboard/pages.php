@@ -96,6 +96,11 @@
 										no-underline text-base font-normal leading-tight appearance-none">
 								<?php echo languageString('nav.pages'); ?>
 							</a>
+							<a href="new-pages.php"
+								class="inline-flex items-center justify-start mx-2 py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
+										no-underline text-base font-normal leading-tight appearance-none">
+								<?php echo languageString('nav.new_pages'); ?>
+							</a>
 						</div>
 					</div>
 					<div class="flex items-center gap-x-4 lg:gap-x-6">
@@ -190,6 +195,11 @@
 						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
 								no-underline text-base font-normal leading-tight appearance-none">
 						<?php echo languageString('nav.pages'); ?>
+					</a>
+					<a href="new-pages.php"
+						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
+								no-underline text-base font-normal leading-tight appearance-none">
+						<?php echo languageString('nav.new_pages'); ?>
 					</a>
 					</nav>
 				</div>

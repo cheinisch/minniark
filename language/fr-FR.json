@@ -392,6 +392,13 @@
     "page": {
         "layout": "Mise en page",
         "layout_default": "Par défaut",
+        "expand_all": "Tout déplier",
+        "collapse_all": "Tout replier",
+        "search": "Rechercher des pages …",
+        "add_page": "Ajouter une page",
+        "add_child": "Ajouter une sous-page",
+        "view": "Voir",
+        "draft": "Brouillon",
         "post_label": "Article",
         "new_post": "Nouvel article",
         "show_posts": "Articles du blog",

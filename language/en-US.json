@@ -391,6 +391,13 @@
     "page": {
         "layout": "Layout",
         "layout_default": "Default",
+        "expand_all": "Expand all",
+        "collapse_all": "Collapse all",
+        "search": "Search pages …",
+        "add_page": "Add page",
+        "add_child": "Add subpage",
+        "view": "View",
+        "draft": "Draft",
         "post_label": "Post",
         "new_post": "New post",
         "show_posts": "Blog posts",

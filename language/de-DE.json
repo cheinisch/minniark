@@ -392,6 +392,13 @@
     "page": {
         "layout": "Layout",
         "layout_default": "Standard",
+        "expand_all": "Alle ausklappen",
+        "collapse_all": "Alle einklappen",
+        "search": "Seiten durchsuchen …",
+        "add_page": "Seite hinzufügen",
+        "add_child": "Unterseite anlegen",
+        "view": "Ansehen",
+        "draft": "Entwurf",
         "post_label": "Post",
         "new_post": "Neuer Post",
         "show_posts": "Blogposts",

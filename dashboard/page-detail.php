@@ -23,7 +23,7 @@
       'content'      => null,
       'is_published' => "false",
       'cover'        => "",
-      'parent'       => '',
+      'parent'       => isset(page_tree()[(string) ($_GET['parent'] ?? '')]) ? (string) $_GET['parent'] : '',
       'order'        => null,
       'template'     => '',
     ];

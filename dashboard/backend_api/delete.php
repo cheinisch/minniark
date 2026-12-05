@@ -24,7 +24,7 @@
                 die(htmlspecialchars(languageString('page.delete_failed')));
             }
             sitemap();
-            header("Location: ../pages.php?type=post");
+            header("Location: " . (($_GET['from'] ?? '') === 'new-pages' ? '../new-pages.php' : '../pages.php?type=post'));
             break;
         case "album_img":
             $result = remove_img_from_album($filename, $albumname);
@@ -39,7 +39,7 @@
                 die(htmlspecialchars(languageString('page.delete_failed')));
             }
             sitemap();
-            header("Location: ../pages.php");
+            header("Location: " . (($_GET['from'] ?? '') === 'new-pages' ? '../new-pages.php' : '../pages.php'));
             break;
         case "album":
             $result = removeAlbum($albumname);

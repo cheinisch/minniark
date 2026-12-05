@@ -178,22 +178,65 @@
 			</div>
 			<main class="py-10 bg-white dark:bg-black">
 				<div class="px-4 sm:px-6 lg:px-8 text-black dark:text-white">
-					<h1 class="mb-4 text-lg font-semibold"><?php echo languageString('nav.new_pages'); ?></h1>
+					<?php
+						$tree = page_tree();
+						$blog = blog_route($tree);
+						$parents = array_filter(array_column($tree, 'parent'));
+						$btn = 'text-xs px-3 py-1.5 rounded border border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10';
+						$act = 'size-8 flex items-center justify-center rounded border border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10';
+						$icon = fn(string $path): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="' . $path . '"/></svg>';
+						$label = fn(string $key): string => htmlspecialchars(languageString($key));
+					?>
+					<div class="mb-4 flex flex-wrap items-center gap-2">
+						<h1 class="mr-auto text-lg font-semibold"><?php echo $label('nav.new_pages'); ?></h1>
+						<button type="button" id="expandAll" class="<?php echo $btn; ?>"><?php echo $label('page.expand_all'); ?></button>
+						<button type="button" id="collapseAll" class="<?php echo $btn; ?>"><?php echo $label('page.collapse_all'); ?></button>
+						<a href="blog-detail.php?post=new" class="<?php echo $btn; ?>"><?php echo $label('page.new_post'); ?></a>
+						<a href="page-detail.php?post=new" class="text-xs px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">+ <?php echo $label('page.add_page'); ?></a>
+					</div>
+					<input type="search" id="pageSearch" aria-label="<?php echo $label('page.search'); ?>" placeholder="<?php echo $label('page.search'); ?>"
+						class="mb-4 w-full bg-white dark:bg-black px-3 py-2 text-sm rounded-sm border border-black/10 dark:border-white/10">
 					<section class="rounded-sm border border-black/10 dark:border-white/10 bg-white dark:bg-black/40 shadow-xs">
-						<ul class="divide-y divide-black/10 dark:divide-white/10">
-						<?php foreach (page_tree() as $page): ?>
-							<li class="flex items-center justify-between gap-4 py-2 pr-4" style="padding-left: <?php echo 1 + 1.5 * $page['depth']; ?>rem">
-								<div class="min-w-0">
-									<a href="page-detail.php?edit=<?php echo rawurlencode($page['slug']); ?>" class="text-sm font-semibold hover:underline">
-										<?php echo htmlspecialchars($page['title']); ?>
-									</a>
-									<div class="truncate text-xs text-black/60 dark:text-gray-400">/<?php echo htmlspecialchars($page['slug']); ?></div>
-								</div>
-								<?php if ($page['is_published']): ?>
-								<span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-									<?php echo languageString('general.published'); ?>
-								</span>
+						<ul id="pageTree" class="divide-y divide-black/10 dark:divide-white/10">
+						<?php foreach ($tree as $page):
+							$route = $page['slug'];
+							$isPost = $blog !== null && $page['parent'] === $blog;
+							$isBlog = $route === $blog;
+							$hasChildren = in_array($route, $parents, true);
+							$edit = $isPost ? 'blog-detail.php?edit=' . rawurlencode(basename($route)) : 'page-detail.php?edit=' . rawurlencode($route);
+							$child = $isBlog ? 'blog-detail.php?post=new' : 'page-detail.php?post=new&parent=' . rawurlencode($route);
+							$delete = 'backend_api/delete.php?from=new-pages&type=' . ($isPost ? 'essay' : 'page') . '&filename=' . rawurlencode($isPost ? basename($route) : $route);
+							$state = $label($page['is_published'] ? 'general.published' : 'page.draft');
+							$type = $isPost ? 'post' : ($page['template'] !== '' ? $page['template'] : 'default');
+						?>
+							<li class="flex items-center gap-3 py-2 pr-3" style="padding-left: <?php echo 0.75 + 2 * $page['depth']; ?>rem"
+								data-route="<?php echo htmlspecialchars($route); ?>" data-parent="<?php echo htmlspecialchars($page['parent']); ?>"
+								data-text="<?php echo htmlspecialchars(mb_strtolower($page['title'] . ' ' . $route)); ?>">
+								<?php if ($hasChildren): ?>
+								<button type="button" data-toggle aria-expanded="true" aria-label="<?php echo htmlspecialchars($page['title']); ?>" class="w-5 shrink-0 text-gray-400">▾</button>
+								<?php else: ?>
+								<span class="w-5 shrink-0"></span>
 								<?php endif; ?>
+								<span class="size-2.5 shrink-0 rounded-full <?php echo $page['is_published'] ? 'bg-emerald-400' : 'bg-gray-500'; ?>" role="img" aria-label="<?php echo $state; ?>" title="<?php echo $state; ?>"></span>
+								<div class="flex-1 min-w-0">
+									<a href="<?php echo htmlspecialchars($edit); ?>" class="block truncate text-sm font-semibold hover:underline"><?php echo htmlspecialchars($page['title']); ?></a>
+									<div class="truncate text-xs text-black/60 dark:text-gray-400"><?php echo htmlspecialchars(page_url($route)); ?></div>
+								</div>
+								<span class="hidden sm:inline rounded-full px-2 py-0.5 text-xs bg-cyan-600/20 text-cyan-700 dark:text-cyan-300"><?php echo htmlspecialchars($type); ?></span>
+								<div class="flex shrink-0 gap-1">
+									<a href="<?php echo htmlspecialchars('..' . page_url($route)); ?>" target="_blank" rel="noopener" class="<?php echo $act; ?>" title="<?php echo $label('page.view'); ?>" aria-label="<?php echo $label('page.view'); ?>"><?php echo $icon('M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z'); ?></a>
+									<?php if (!$isPost): ?>
+									<a href="<?php echo htmlspecialchars($child); ?>" class="<?php echo $act; ?>" title="<?php echo $label($isBlog ? 'page.new_post' : 'page.add_child'); ?>" aria-label="<?php echo $label($isBlog ? 'page.new_post' : 'page.add_child'); ?>"><?php echo $icon('M12 5v14M5 12h14'); ?></a>
+									<?php else: ?>
+									<span class="size-8"></span>
+									<?php endif; ?>
+									<a href="<?php echo htmlspecialchars($edit); ?>" class="<?php echo $act; ?>" title="<?php echo $label('general.edit'); ?>" aria-label="<?php echo $label('general.edit'); ?>"><?php echo $icon('M4 20h4L19 9l-4-4L4 16v4z'); ?></a>
+									<?php if (system_url($page) === null && !$hasChildren): ?>
+									<a href="<?php echo htmlspecialchars($delete); ?>" onclick="return confirm(<?php echo htmlspecialchars(json_encode(languageString('page.delete_confirm'))); ?>)" class="<?php echo $act; ?> text-red-500" title="<?php echo $label('general.delete'); ?>" aria-label="<?php echo $label('general.delete'); ?>"><?php echo $icon('M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'); ?></a>
+									<?php else: ?>
+									<span class="<?php echo $act; ?> opacity-25" aria-hidden="true"><?php echo $icon('M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'); ?></span>
+									<?php endif; ?>
+								</div>
 							</li>
 						<?php endforeach; ?>
 						</ul>
@@ -202,6 +245,7 @@
 			</main>
 		</div>
 		<script src="js/tailwind.js"></script>
+		<script src="js/page_tree.js"></script>
 		<script src="js/profile_settings.js"></script>
 	</body>
 </html>

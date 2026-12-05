@@ -6,6 +6,7 @@
 ## [Unreleased]
 
 ### Changed
+- The image detail view has the media sidebar and shows the photo at most half the screen high
 - The dashboard navigation no longer lists "Blogposts" and "Pages"; everything is managed under "Pages"
 - A dashboard login now lasts 24 hours after the last request, also on servers that clean up sessions earlier
 - Theme structure: Twig files in `template/` (partials in `template/components/`), CSS and JS in `assets/`. Themes

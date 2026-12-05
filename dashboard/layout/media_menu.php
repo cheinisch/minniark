@@ -37,6 +37,7 @@
 											<?php echo languageString('general.show_all'); ?>
 										</a>
 										</li>
+										<?php if (empty($hideCreate)): ?>
 										<li>
 										<a href="#"
 											id="add-album"
@@ -44,6 +45,7 @@
 											<?php echo languageString('general.add_new'); ?>
 										</a>
 										</li>
+										<?php endif; ?>
 										<?php 
 
 										$albums = getAlbumList();
@@ -84,6 +86,7 @@
 											<?php echo languageString('general.show_all'); ?>
 										</a>
 										</li>
+										<?php if (empty($hideCreate)): ?>
 										<li>
 										<a href="#"
 											id="add-collection"
@@ -91,6 +94,7 @@
 											<?php echo languageString('general.add_new'); ?>
 										</a>
 										</li>
+										<?php endif; ?>
 										<?php 
 
 										$collections = getCollectionList();
@@ -111,7 +115,7 @@
 							<ul role="list" class="-mx-2 mt-2 space-y-1">
                					 <li>
 									<!-- Current: "bg-white/5 text-white", Default: "text-gray-400 hover:text-white hover:bg-white/5" -->
-									<a href="?" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-gray-400 hover:bg-white/5 hover:text-white">
+									<a href="media.php" class="group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-gray-400 hover:bg-white/5 hover:text-white">
 									<span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-black dark:border-white/10 bg-white/5 text-[0.625rem] font-medium text-gray-400 group-hover:border-black dark:border-white/20 group-hover:text-white">R</span>
 									<span class="truncate"><?php echo languageString('image.reset_filter'); ?></span>
 									</a>

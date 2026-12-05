@@ -207,7 +207,7 @@ if (!is_array($tags)) {
               id="image"
               src="<?php echo htmlspecialchars($imagePath); ?>"
               alt="<?php echo htmlspecialchars($title ?: 'Image'); ?>"
-              class="block mx-auto w-auto max-w-full max-h-[50vh] rounded-sm border border-black/10 dark:border-white/10 shadow-xs"
+              class="block mx-auto w-auto max-w-full max-h-[75vh] rounded-sm border border-black/10 dark:border-white/10 shadow-xs"
             />
             <figcaption class="mt-4">
               <div class="flex items-center justify-between gap-2">

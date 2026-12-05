@@ -78,7 +78,7 @@
 							<a href="new-pages.php"
 								class="inline-flex items-center justify-start mx-4 py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
 										no-underline text-base font-normal leading-tight appearance-none">
-								<?php echo languageString('nav.new_pages'); ?>
+								<?php echo languageString('nav.pages'); ?>
 							</a>
 						</div>
 					</div>
@@ -152,7 +152,7 @@
 					<a href="new-pages.php"
 						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
 								no-underline text-base font-normal leading-tight appearance-none">
-						<?php echo languageString('nav.new_pages'); ?>
+						<?php echo languageString('nav.pages'); ?>
 					</a>
 					</nav>
 				</div>

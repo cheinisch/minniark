@@ -9,7 +9,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo languageString('nav.new_pages'); ?> - <?php echo get_sitename(); ?></title>
+    <title><?php echo languageString('nav.pages'); ?> - <?php echo get_sitename(); ?></title>
 		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 		<!--<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>-->
 	  <?php echo csrf_head(); ?>
@@ -77,7 +77,7 @@
 							<a href="new-pages.php"
 								class="inline-flex items-center justify-start mx-2 py-2 border-b-2 border-gray-800 dark:border-gray-400 rounded-none
 										no-underline text-base font-normal leading-tight appearance-none">
-								<?php echo languageString('nav.new_pages'); ?>
+								<?php echo languageString('nav.pages'); ?>
 							</a>
 						</div>
 					</div>
@@ -151,7 +151,7 @@
 					<a href="new-pages.php"
 						class="inline-flex items-center py-2 border-b-2 border-gray-800 dark:border-gray-400 rounded-none
 								no-underline text-base font-normal leading-tight appearance-none">
-						<?php echo languageString('nav.new_pages'); ?>
+						<?php echo languageString('nav.pages'); ?>
 					</a>
 					</nav>
 				</div>
@@ -168,7 +168,7 @@
 						$label = fn(string $key): string => htmlspecialchars(languageString($key));
 					?>
 					<div class="mb-4 flex flex-wrap items-center gap-2">
-						<h1 class="mr-auto text-lg font-semibold"><?php echo $label('nav.new_pages'); ?></h1>
+						<h1 class="mr-auto text-lg font-semibold"><?php echo $label('nav.pages'); ?></h1>
 						<button type="button" id="expandAll" class="<?php echo $btn; ?>"><?php echo $label('page.expand_all'); ?></button>
 						<button type="button" id="collapseAll" class="<?php echo $btn; ?>"><?php echo $label('page.collapse_all'); ?></button>
 						<?php if ($blog !== null): ?>

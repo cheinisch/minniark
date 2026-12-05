@@ -1,5 +1,8 @@
 {
     "general": {
+        "show_all": "Show all",
+        "photo_count": {"_0": "No photos", "_1": "1 photo", "_n": "{{count}} photos"},
+        "album_count": {"_0": "No albums", "_1": "1 album", "_n": "{{count}} albums"},
         "ok": "Ok",
         "save": "Save",
         "cancel": "Cancel",

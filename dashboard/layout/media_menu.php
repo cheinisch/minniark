@@ -32,6 +32,12 @@
 									<!-- Unterpunkte -->
 									<ul id="submenu-albums" class="mt-1 space-y-1 hidden">
 										<li>
+										<a href="media.php?view=albums"
+											class="group flex items-center rounded-md px-1 pl-11 text-sm/6 text-gray-400 hover:bg-white/5 hover:text-white">
+											<?php echo languageString('general.show_all'); ?>
+										</a>
+										</li>
+										<li>
 										<a href="#"
 											id="add-album"
 											class="group flex items-center rounded-md px-1 pl-11 text-sm/6 text-gray-400 hover:bg-white/5 hover:text-white">
@@ -72,6 +78,12 @@
 
 									<!-- Unterpunkte -->
 									<ul id="submenu-collection" class="mt-1 space-y-1 hidden">
+										<li>
+										<a href="media.php?view=collections"
+											class="group flex items-center rounded-md px-1 pl-11 text-sm/6 text-gray-400 hover:bg-white/5 hover:text-white">
+											<?php echo languageString('general.show_all'); ?>
+										</a>
+										</li>
 										<li>
 										<a href="#"
 											id="add-collection"

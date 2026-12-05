@@ -12,6 +12,7 @@
   with the old structure keep working
 
 ### Added
+- "Show all" in the Albums and Collections menus of the media page, with a tile overview
 - Blueprint field type `image`: a gallery popup to pick a photo, e.g. the hero image of the start page
 - Blueprint field type `folder`: a popup with the page tree, collections and albums. A theme blueprint `home`
   adds such fields to the start page settings, e.g. to choose where the latest posts and albums come from

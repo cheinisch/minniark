@@ -2,6 +2,8 @@
 
   require_once( __DIR__ . "/../functions/function_backend.php");
   security_checklogin();
+  require_once __DIR__ . '/layout/media_overview.php';
+  $view = in_array($_GET['view'] ?? '', ['albums', 'collections'], true) ? $_GET['view'] : null;
 
   // Prüfen, ob ein bestimmtes Jahr übergeben wurde
   $filterYear = isset($_GET['year']) ? $_GET['year'] : null;
@@ -182,6 +184,7 @@
 			<main class="py-10 bg-white dark:bg-black">
 				<div class="px-4 sm:px-6 lg:px-8">
 					<!-- Your content -->
+          <?php if ($view !== null): media_overview($view); else: ?>
           <section id="image-list" aria-label="Image List">
             <div class="flex flex-wrap gap-6 justify-center md:justify-start">
             <?php
@@ -189,6 +192,7 @@
               ?>
             </div>
           </section>
+          <?php endif; ?>
 				</div>
 			</main>
 		</div>

@@ -364,6 +364,17 @@
         }
     },
     "page": {
+        "upload_image": "Bild hochladen",
+        "upload_failed": "Upload fehlgeschlagen:",
+        "upload_to_page": "Zu dieser Seite",
+        "upload_to_library": "In die Mediathek",
+        "page_images": "Bilder dieser Seite",
+        "page_images_drop": "Bilder hierher ziehen oder klicken zum Auswählen",
+        "page_images_empty": "Noch keine Bilder",
+        "page_images_save_first": "Speichere die Seite einmal, um Bilder in ihrem Ordner abzulegen.",
+        "insert_image": "Einfügen",
+        "delete_image": "Löschen",
+        "delete_image_confirm": "Dieses Bild löschen?",
         "post_date": "Beitragsdatum",
         "unpublish_date": "Veröffentlichung deaktiviert ab",
         "layout": "Layout",

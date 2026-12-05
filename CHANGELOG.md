@@ -6,6 +6,7 @@
 ## [Unreleased]
 
 ### Changed
+- Removed the old page and blog editors; everything is edited on the "Pages" screen
 - The image detail view has the media sidebar and shows the photo at most 75% of the screen high
 - The dashboard navigation no longer lists "Blogposts" and "Pages"; everything is managed under "Pages"
 - A dashboard login now lasts 24 hours after the last request, also on servers that clean up sessions earlier
@@ -13,6 +14,8 @@
   with the old structure keep working
 
 ### Added
+- Page editor: upload button (page folder or media library) and an image area for the page folder; the Markdown editor accepts own toolbar buttons
+- The Markdown editor files are now part of the repository
 - Page editor: optional post date and a date from which a page is no longer published
 - Blueprint field type `images`: pick several photos from the media library; templates get them with the album photos
   as `page_photos`

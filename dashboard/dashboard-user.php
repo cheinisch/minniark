@@ -201,7 +201,7 @@
 						</div>
 					</div>
 					<div class="flex items-center gap-x-4 lg:gap-x-6">
-						<a href="blog-detail.php?post=new"
+						<a href="editor.php"
 						id="newPageBtn"
 						class="inline-flex items-center gap-2 -m-2.5 p-2.5 text-gray-800 hover:text-gray-500 dark:text-gray-400 dark:hover:text-gray-300">
 							<?php echo languageString('blog.new_post'); ?>

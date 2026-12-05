@@ -24,8 +24,8 @@
 		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 		<!--<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>-->
 	  <?php echo csrf_head(); ?>
-	  <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
-  <script src="../vendor/cheinisch/markdown-editor/public/md-editor.js"></script>
+	  <link rel="stylesheet" href="css/md-editor.css">
+  <script src="js/md-editor.js"></script>
 </head>
 	<body class="bg-white dark:bg-black">
 		<el-dialog>

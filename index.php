@@ -69,6 +69,27 @@ $uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
 $uri = str_replace('image_portfolio/', '', $uri); // falls über Unterordner aufgerufen
 $current_path = '/' . $uri;
 
+// images from page folders; those of unpublished pages are only visible with a login
+if (str_starts_with($uri, 'page-media/')) {
+    require_once __DIR__ . '/functions/session_security.php';
+    $parts = array_map('rawurldecode', explode('/', substr($uri, strlen('page-media/'))));
+    $file = array_pop($parts);
+    $page = page_find(implode('/', $parts));
+    $path = $page === null ? null : page_image_path($page, $file);
+
+    if ($path !== null && !$page['is_published']) {
+        minniark_session_start();
+        if (($_SESSION['loggedin'] ?? false) !== true) $path = null;
+    }
+
+    if ($path === null) {
+        http_response_code(404);
+    } else {
+        page_image_send($path);
+    }
+    exit;
+}
+
 // Definiere statische Routen
 $routes = [
     '' => 'home.twig',
@@ -89,7 +110,7 @@ if (array_key_exists($uri, $routes)) {
     // title and text of blog, map and timeline come from their page
     if (isset(SYSTEM_PAGES[$uri]) && ($systemPage = $viewPage ?? system_page(page_tree(), $uri)) !== null) {
         unset($systemPage['dir'], $systemPage['file']);
-        $systemPage['content'] = (new Parsedown())->text($systemPage['content']);
+        $systemPage['content'] = page_image_links((new Parsedown())->text($systemPage['content']), $systemPage['slug']);
         $data['page'] = $systemPage;
         $data['title'] = $systemPage['title'];
     }

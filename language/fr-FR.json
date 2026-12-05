@@ -364,6 +364,17 @@
         }
     },
     "page": {
+        "upload_image": "Envoyer une image",
+        "upload_failed": "Échec de l’envoi :",
+        "upload_to_page": "Vers cette page",
+        "upload_to_library": "Vers la médiathèque",
+        "page_images": "Images de cette page",
+        "page_images_drop": "Déposez des images ici ou cliquez pour choisir",
+        "page_images_empty": "Aucune image",
+        "page_images_save_first": "Enregistrez la page une fois pour ajouter des images à son dossier.",
+        "insert_image": "Insérer",
+        "delete_image": "Supprimer",
+        "delete_image_confirm": "Supprimer cette image ?",
         "post_date": "Date de l’article",
         "unpublish_date": "Dépublier à partir du",
         "layout": "Mise en page",

@@ -31,8 +31,8 @@
     <title><?php echo htmlspecialchars($heading . ($page['title'] !== '' ? ': ' . $page['title'] : '')); ?> - <?php echo get_sitename(); ?></title>
 		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 		<!--<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>-->
-	  <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
-		<script src="../vendor/cheinisch/markdown-editor/public/md-editor.js"></script>
+	  <link rel="stylesheet" href="css/md-editor.css">
+		<script src="js/md-editor.js"></script>
 	  <?php echo csrf_head(); ?>
 	</head>
 	<body class="bg-white dark:bg-black">
@@ -223,9 +223,34 @@
 								</label>
 								<div>
 									<label for="content" class="block text-xs font-medium mb-1"><?php echo $label('page.content'); ?></label>
-									<div data-md-editor data-images="backend_api/media_list.php" data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","link","image","|","preview","fullscreen"]'>
+									<div data-md-editor data-images="backend_api/media_list.php" data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","link","image","upload","|","preview","fullscreen"]'<?php if ($edit !== null): ?> data-base="<?php echo $e(page_image_url($edit, '')); ?>"<?php endif; ?>>
 										<textarea name="content" id="content" rows="22" class="<?php echo $field; ?>"><?php echo $e($page['content']); ?></textarea>
 									</div>
+								</div>
+<div id="pageMedia" data-page="<?php echo $e($edit ?? ''); ?>" data-upload="<?php echo $label('page.upload_image'); ?>" data-failed="<?php echo $label('page.upload_failed'); ?>" data-confirm="<?php echo $label('page.delete_image_confirm'); ?>">
+									<section class="<?php echo $card; ?>">
+										<h2 class="text-sm font-semibold"><?php echo $label('page.page_images'); ?></h2>
+										<?php if ($edit === null): ?>
+										<p class="text-sm text-black/60 dark:text-gray-400"><?php echo $label('page.page_images_save_first'); ?></p>
+										<?php else: ?>
+										<label id="pageDrop" class="block cursor-pointer rounded border border-dashed border-black/20 dark:border-white/20 p-4 text-center text-sm">
+											<?php echo $label('page.page_images_drop'); ?>
+											<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="sr-only">
+										</label>
+										<p id="pageImagesEmpty" class="text-sm text-black/60 dark:text-gray-400" hidden><?php echo $label('page.page_images_empty'); ?></p>
+										<div id="pageImages" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+										<template id="pageImageTemplate">
+											<figure class="space-y-1 text-xs">
+												<img src="" alt="" loading="lazy" class="w-full aspect-square object-cover rounded border border-black/10 dark:border-white/10">
+												<figcaption data-name class="truncate"></figcaption>
+												<div class="flex flex-wrap gap-x-3">
+													<button type="button" data-insert class="text-cyan-600"><?php echo $label('page.insert_image'); ?></button>
+													<button type="button" data-delete class="text-red-600"><?php echo $label('page.delete_image'); ?></button>
+												</div>
+											</figure>
+										</template>
+										<?php endif; ?>
+									</section>
 								</div>
 </div>
 <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" class="max-w-3xl space-y-4" hidden>
@@ -354,6 +379,19 @@
 <?php endif; ?>
 					</form>
 
+					<dialog id="uploadDialog" class="m-auto w-full max-w-md rounded-lg p-4 space-y-4 bg-white dark:bg-black text-black dark:text-white border border-black/10 dark:border-white/10">
+						<h2 class="text-sm font-semibold"><?php echo $label('page.upload_image'); ?></h2>
+						<input type="file" id="uploadFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple required class="block w-full text-sm">
+						<div class="flex flex-wrap gap-2">
+							<?php if ($edit !== null): ?>
+							<button type="button" data-target="page" class="<?php echo $btn; ?>"><?php echo $label('page.upload_to_page'); ?></button>
+							<?php endif; ?>
+							<button type="button" data-target="library" class="<?php echo $btn; ?>"><?php echo $label('page.upload_to_library'); ?></button>
+						</div>
+						<?php if ($edit === null): ?><p class="text-xs text-black/60 dark:text-gray-400"><?php echo $label('page.page_images_save_first'); ?></p><?php endif; ?>
+						<form method="dialog" class="text-right"><button class="<?php echo $btn; ?>"><?php echo $label('general.close'); ?></button></form>
+					</dialog>
+
 					<dialog id="coverDialog" class="m-auto w-full max-w-2xl rounded-lg p-4 bg-white dark:bg-black text-black dark:text-white border border-black/10 dark:border-white/10">
 						<div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto">
 							<?php foreach ($images as $image): ?>
@@ -367,6 +405,7 @@
 		</div>
 		<script src="js/tailwind.js"></script>
 		<script src="js/editor.js"></script>
+		<script src="js/page_media.js"></script>
 		<script src="js/folder_picker.js"></script>
 		<script src="js/profile_settings.js"></script>
 	</body>

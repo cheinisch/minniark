@@ -15,6 +15,6 @@
             break;
         case "essay":
             removeEssay((string) $filename);
-            header("Location: ../pages.php?type=post");
+            header("Location: ../new-pages.php");
             break;
     }

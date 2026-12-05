@@ -120,7 +120,8 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
         }
 
         unset($page['dir'], $page['file']);
-        $page['content'] = (new Parsedown())->text($page['content']);
+        // posts are keyed by their short slug, their route holds the full path
+        $page['content'] = page_image_links((new Parsedown())->text($page['content']), $page['route'] ?? $page['slug']);
         $page['cover'] = get_cacheimage($page['cover']);
 
         // posts get both names, so page layouts work for them too

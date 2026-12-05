@@ -78,8 +78,8 @@ if (!is_array($tags)) {
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <meta name="image-file" content="<?php echo htmlspecialchars($image_url); ?>">
   <?php echo csrf_head(); ?>
-  <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
-  <script src="../vendor/cheinisch/markdown-editor/public/md-editor.js"></script>
+  <link rel="stylesheet" href="css/md-editor.css">
+  <script src="js/md-editor.js"></script>
 </head>
 
 <body class="bg-white dark:bg-black">

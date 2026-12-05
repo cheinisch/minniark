@@ -284,7 +284,7 @@ function theme_template_dir(string $theme): string
 const SYSTEM_PAGES = ['blog' => 'Blog', 'map' => 'Map', 'timeline' => 'Timeline'];
 
 // first URL segments used by the application itself
-const RESERVED_SLUGS = ['home', 'albums', 'album', 'collection', 'collections', 'i', 'p', 'dashboard',
+const RESERVED_SLUGS = ['home', 'albums', 'album', 'collection', 'collections', 'i', 'p', 'dashboard', 'page-media',
     'api', 'app', 'cache', 'userdata', 'vendor', 'lib', 'functions', 'language', 'docker'];
 
 /** Public URL of a page. Pages with a reserved name stay below /p/. */
@@ -414,3 +414,54 @@ function migrate_legacy_essays(): void
     flock($lock, LOCK_UN);
     fclose($lock);
 }
+
+// Images stored next to a page's Markdown file, referenced there by file name only.
+
+const PAGE_IMAGE_TYPES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+
+/** @return string[] file names of the images in a page folder */
+function page_images(array $page): array
+{
+    $files = is_dir($page['dir']) ? scandir($page['dir']) : [];
+
+    return array_values(array_filter($files, fn($file) => page_image_path($page, $file) !== null));
+}
+
+/** Full path of a page image, null for anything that is not an image inside the page folder. */
+function page_image_path(array $page, string $file): ?string
+{
+    if ($file === '' || $file[0] === '.' || basename($file) !== $file) return null;
+    if (!isset(PAGE_IMAGE_TYPES[strtolower(pathinfo($file, PATHINFO_EXTENSION))])) return null;
+
+    $dir = realpath($page['dir']);
+    $path = realpath($page['dir'] . '/' . $file);
+
+    return $dir !== false && $path !== false && is_file($path) && str_starts_with($path, $dir . DIRECTORY_SEPARATOR) ? $path : null;
+}
+
+function page_image_url(string $route, string $file): string
+{
+    return '/page-media/' . implode('/', array_map('rawurlencode', explode('/', "$route/$file")));
+}
+
+/** Points relative image names in rendered page content to their public URL. */
+function page_image_links(string $html, string $route): string
+{
+    $page = page_find($route);
+    if ($page === null) return $html;
+
+    return preg_replace_callback('/\b(src|href)="([^"\/:?#]+)"/', function ($m) use ($page, $route) {
+        $file = rawurldecode(html_entity_decode($m[2], ENT_QUOTES));
+
+        return page_image_path($page, $file) === null ? $m[0] : $m[1] . '="' . htmlspecialchars(page_image_url($route, $file)) . '"';
+    }, $html);
+}
+
+function page_image_send(string $path): void
+{
+    header('Content-Type: ' . PAGE_IMAGE_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))]);
+    header('Content-Length: ' . filesize($path));
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
+}
+

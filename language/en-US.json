@@ -363,6 +363,17 @@
         }
     },
     "page": {
+        "upload_image": "Upload image",
+        "upload_failed": "Upload failed:",
+        "upload_to_page": "To this page",
+        "upload_to_library": "To the media library",
+        "page_images": "Images of this page",
+        "page_images_drop": "Drop images here or click to choose",
+        "page_images_empty": "No images yet",
+        "page_images_save_first": "Save the page once to add images to its folder.",
+        "insert_image": "Insert",
+        "delete_image": "Delete",
+        "delete_image_confirm": "Delete this image?",
         "post_date": "Post date",
         "unpublish_date": "Unpublish from",
         "layout": "Layout",

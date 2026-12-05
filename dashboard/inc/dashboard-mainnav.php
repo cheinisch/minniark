@@ -11,11 +11,5 @@
         <a href="dashboard-menu.php" class="block px-4 text-base font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 sm:px-6"><?php echo languageString('dashboard_nav.navigation'); ?></a>
         <a href="dashboard-plugin.php" class="block px-4 text-base font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 sm:px-6"><?php echo languageString('dashboard_nav.plugins'); ?></a>
         <a href="dashboard-export_import.php" class="block px-4 text-base font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 sm:px-6"><?php echo languageString('dashboard_nav.import_export'); ?></a>
-        <?php
-        if(license_isActive())
-        {
-        ?>
-        <?php
-        }
-    }
+<?php }
     

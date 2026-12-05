@@ -20,13 +20,6 @@
                         <li><a href="dashboard-menu.php" class="<?php if($settingspage != "menu"){ ?> text-gray-400 hover:<?php } ?>text-cyan-400"><?php echo languageString('dashboard_nav.navigation'); ?></a></li>
                         <li><a href="dashboard-plugin.php" class="<?php if($settingspage != "plugin"){ ?> text-gray-400 hover:<?php } ?>text-cyan-400"><?php echo languageString('dashboard_nav.plugins'); ?></a></li>
                         <li><a href="dashboard-export_import.php" class="<?php if($settingspage != "export"){ ?> text-gray-400 hover:<?php } ?>text-cyan-400"><?php echo languageString('dashboard_nav.import_export'); ?></a></li>
-                        <?php
-                        if(license_isActive())
-                        {
-                        ?>
-                        <?php
-                        }
-                        ?>
                       <?php
                       }
                       ?>

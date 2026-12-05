@@ -153,22 +153,7 @@
             "sitemap": "Enable Sitemap",
             "sitemap_description": "Enables the sitemap.xml in the root directory.",
             "sitemap_images": "Enable Images in Sitemap",
-            "sitemap_images_description": "Include images in the sitemap.xml.",
-            "license_title": "Supporter License",
-            "license_description": "Add an additional supporter license key. Required for some plugins. You can buy the license at <a href=\"https://store.minniark.com\" target=\"_blank\">store.minniark.com</a>.",
-            "license_field": "License Key",
-            "license_invalid": "License is not valid",
-            "license_expired_label": "Expired at",
-            "license_valid": "License is valid",
-            "license_status": "Status",
-            "license_status_active": "active",
-            "license_status_expired": "expired",
-            "license_type": "Type",
-            "license_type_unlimited": "unlimited",
-            "license_remaining_days": "Remaining days",
-            "license_expire_date": "Expire date",
-            "license_activation": "Activation",
-            "license_hint_remove": "Remove the license to deactivate it!"
+            "sitemap_images_description": "Include images in the sitemap.xml."
         },
         "update": {
             "name": "MinniArk - Versionen",

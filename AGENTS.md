@@ -29,7 +29,7 @@ No database: all content and configuration live as YAML, Markdown and JSON files
 | `functions/api/*.php` | API helpers, included by `functions/function_api.php` |
 | `functions/session_security.php` | Session start, CSRF token helpers, admin check, error responses — shared by dashboard and API |
 | `functions/twig/twig.php` | Builds the shared `$data` array passed to every Twig render, plugin Twig hooks |
-| `app/classes/` | Non-namespaced classes (`Images`, `LicenseManager`, `Releasenotes`), loaded by `app/autoload.php` (class name = file name) |
+| `app/classes/` | Non-namespaced classes (`Images`, `Releasenotes`), loaded by `app/autoload.php` (class name = file name) |
 | `language/*.json` | UI translations (`en-US`, `de-DE`, `fr-FR`) |
 | `userdata/template/<theme>/` | Themes (Twig + `theme.json` + `image.png` preview). Bundled: `minniark_basic`, `minniark_boilerplate` |
 | `userdata/plugins/<plugin>/` | Plugins (`plugin.json` with `enabled`, optional `routes.php`) |
@@ -107,7 +107,7 @@ This is a public, self-hosted app — treat every endpoint as internet-facing.
 - Escape output: Twig autoescaping in themes, `htmlspecialchars()` in plain PHP pages.
 - CSRF: never bypass `security_checklogin()` / `secure_API()`; new GET endpoints that change data need `csrf_require()`.
 - Login attempts are throttled (`functions/backend/login_throttle.php`); keep new login paths behind it.
-- Never log secrets, license keys or password hashes.
+- Never log secrets or password hashes.
 
 ## Dependencies
 

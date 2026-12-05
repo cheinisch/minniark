@@ -96,14 +96,29 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
         // layout from the Markdown file name, falling back to the standard template
         $fallback = $isPost ? 'post.twig' : 'page.twig';
         $layout = $page['template'];
-        $layout = preg_match('/^[a-z0-9_\-]+$/', $layout) && !in_array($layout, ['', 'default', 'item'], true)
+        $layout = preg_match('/^[a-z0-9_\-]+$/', $layout) && !in_array($layout, ['', 'default'], true)
+            && ($isPost || $layout !== 'item')
             && $twig->getLoader()->exists("$layout.twig") ? "$layout.twig" : $fallback;
+
+        // published direct subpages, e.g. for the overview layout
+        $page['children'] = [];
+        foreach ($pages as $child) {
+            if ($child['parent'] !== $page['slug'] || !$child['is_published'] || isset(SYSTEM_PAGES[$child['template']])) continue;
+            $page['children'][] = [
+                'title' => $child['title'],
+                'url' => page_url($child['slug']),
+                'cover' => $child['cover'] === '' ? null : get_cacheimage($child['cover']),
+                'excerpt' => mb_strimwidth(trim(strip_tags((new Parsedown())->text($child['content']))), 0, 140, '…'),
+            ];
+        }
 
         unset($page['dir'], $page['file']);
         $page['content'] = (new Parsedown())->text($page['content']);
         $page['cover'] = get_cacheimage($page['cover']);
 
-        $data[$isPost ? 'post' : 'page'] = $page;
+        // posts get both names, so page layouts work for them too
+        $data['page'] = $page;
+        if ($isPost) $data['post'] = $page;
         $data['title'] = $page['title'];
 
         echo $twig->render($layout, $data);

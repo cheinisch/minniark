@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{ settings.language }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }} - {{ site_title }}</title>
+        <link rel="stylesheet" href="{{themepath}}/css/normalize.css">
+        <link rel="stylesheet" href="{{themepath}}/css/style.css">
+        <link rel="stylesheet" href="{{themepath}}/css/layouts.css">
+    </head>
+    <body>
+        <header>
+            <h1>{{ site_title }}</h1>
+            {% include "components/nav.twig" %}
+        </header>
+        <main>
+            <div class="mn-wide">
+            <h1>{{ page.title }}</h1>
+            <div>{{ page.content|raw }}</div>
+            {% if page.children %}
+            <ul class="mn-grid">
+                {% for child in page.children %}
+                <li>
+                    <a class="mn-card" href="{{ child.url }}">
+                        {% if child.cover %}<img src="{{ child.cover }}" alt="" loading="lazy">{% endif %}
+                        <div>
+                            <h3>{{ child.title }}</h3>
+                            <p>{{ child.excerpt }}</p>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            </div>
+        </main>
+    </body>
+</html>

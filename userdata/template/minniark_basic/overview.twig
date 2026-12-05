@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ settings.language }}">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }} - {{ site_title }}</title>
+        <link rel="stylesheet" href="{{themepath}}/css/style.css">
+        <!-- FAV Icon -->
+        <link rel="icon" type="image/png" href="/lib/img/favicon.png" />
+        <link rel="stylesheet" href="{{themepath}}/css/layouts.css">
+    </head>
+    <body class="bg-neutral-800">
+        <header>
+            {% include "components/nav.twig" %}
+        </header>
+        <main class="w-full bg-neutral-800 text-neutral-400">
+            <div class="mn-wide">
+            <h2 class="text-xl">{{ page.title }}</h2>
+            <div class="prose prose-invert max-w-none">{{ page.content|raw }}</div>
+            {% if page.children %}
+            <ul class="mn-grid">
+                {% for child in page.children %}
+                <li>
+                    <a class="mn-card" href="{{ child.url }}">
+                        {% if child.cover %}<img src="{{ child.cover }}" alt="" loading="lazy">{% endif %}
+                        <div>
+                            <h3>{{ child.title }}</h3>
+                            <p>{{ child.excerpt }}</p>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            </div>
+        </main>
+        <script type="text/javascript" src="{{themepath}}/js/nav.js"></script>
+    </body>
+</html>

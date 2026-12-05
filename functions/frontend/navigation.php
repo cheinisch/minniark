@@ -79,17 +79,21 @@
             }
             
 
-            // Nur hinzufügen, wenn Template existiert
-            if ($hasMap && $mapEnable) {
-                $nav[] = ['title' => 'Map', 'url' => '/map'];
-            }
+            // Nur hinzufügen, wenn Template existiert.
+            // With a menu position they are placed by the page tree below.
+            $tree = page_tree();
+            $available = [
+                'map' => $hasMap && $mapEnable,
+                'timeline' => $hasTimeline && $timelineEnable,
+                'blog' => $hasBlog && $hasBlogItems,
+            ];
 
-            if ($hasTimeline && $timelineEnable) {
-                $nav[] = ['title' => 'Timeline', 'url' => '/timeline'];
-            }
-
-            if ($hasBlog && $hasBlogItems) {
-                $nav[] = ['title' => 'Blog', 'url' => '/blog'];
+            foreach ($available as $template => $show) {
+                $systemPage = system_page($tree, $template);
+                if (!$show || ($systemPage !== null && (!$systemPage['is_published'] || $systemPage['order'] !== null))) {
+                    continue;
+                }
+                $nav[] = ['title' => $systemPage['title'] ?? SYSTEM_PAGES[$template], 'url' => "/$template"];
             }
 
             if ($hasCollection && $hasCollectionItems) {

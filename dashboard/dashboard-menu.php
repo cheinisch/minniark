@@ -269,7 +269,7 @@
 
 								<!-- Pages -->
 								<?php
-								$pages = get_pages();
+								$pages = static_pages();
 								foreach ($pages as $page) {
 									$title = htmlspecialchars($page['title']);
 									$slug  = htmlspecialchars($page['slug']);

@@ -16,7 +16,7 @@ $published_at = trim($_POST['published_at'] ?? '');
 
 $isPublished = false;
 
-if($_POST['is_published'] == "true")
+if(($_POST['is_published'] ?? '') === 'true')
 {
     $isPublished = true;
 }else{
@@ -29,10 +29,8 @@ if (empty($title) || empty($foldername)) {
 }
 
 // Slugs normalisieren
-$slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $foldername), '-'));
-$originalSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $original), '-'));
-
-$essayDir = __DIR__ . '/../../userdata/content/essay/';
+$slug = strtolower(trim(preg_replace('/[^a-z0-9_]+/i', '-', $foldername), '-'));
+$originalSlug = strtolower(trim(preg_replace('/[^a-z0-9_]+/i', '-', $original), '-'));
 
 // Plugin-Felder einsammeln
 $pluginFields = [];
@@ -75,11 +73,19 @@ $data = array_merge([
 ], $pluginFields);
 
 // Entscheidung: neu oder update
+if ($published_at === '') unset($data['published_at']);
+
 if (empty($original)) {
-    $slug = saveNewEssay($title, $content, $tags, $isPublished, $cover, $pluginFields);
+    $slug = saveNewEssay($title, $content, $tags, $isPublished, $cover, array_merge($pluginFields, array_filter(['published_at' => $published_at])));
 } else {
-    updateEssay($slug, $data, $originalSlug);
+    $slug = updateEssay($slug, $data, $originalSlug) ?? '';
 }
 
-header("Location: ../blog-detail.php?edit=$slug");
+if ($slug === '') {
+    http_response_code(400);
+    die(htmlspecialchars(languageString('page.save_failed')));
+}
+
+sitemap();
+header('Location: ../blog-detail.php?edit=' . rawurlencode($slug));
 exit;

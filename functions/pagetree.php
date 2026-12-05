@@ -43,6 +43,8 @@ function page_tree(string $dir = '', string $parent = ''): array
 {
     if ($dir === '') {
         migrate_legacy_pages();
+        migrate_legacy_essays();
+        ensure_system_pages();
         $dir = pages_base_dir();
     }
     if (!is_dir($dir)) return [];
@@ -185,4 +187,161 @@ function page_store(?string $original, string $slug, string $parent, ?int $order
     $meta['created_at'] = $meta['created_at'] ?? date('Y-m-d');
 
     return page_write_file("$dir/default.md", $meta, $content) ? $route : null;
+}
+
+// Blog posts are the direct subpages of the page with "template: blog".
+
+function blog_route(array $pages): ?string
+{
+    foreach ($pages as $route => $page) {
+        if (($page['template'] ?? '') === 'blog') return $route;
+    }
+    return null;
+}
+
+function create_blog_page(array $pages): ?string
+{
+    $base = pages_base_dir();
+    for ($slug = 'blog', $i = 1; isset($pages[$slug]) || file_exists("$base/$slug"); $i++) {
+        $slug = "blog-$i";
+    }
+
+    $meta = ['title' => 'Blog', 'template' => 'blog', 'created_at' => date('Y-m-d'), 'is_published' => true];
+
+    return mkdir("$base/$slug", 0755, true) && page_write_file("$base/$slug/default.md", $meta, '') ? $slug : null;
+}
+
+/** @return array<string, array> posts keyed by their slug, newest first */
+function post_list(?array $pages = null): array
+{
+    $pages ??= page_tree();
+    $blog = blog_route($pages);
+    if ($blog === null) return [];
+
+    $posts = [];
+    foreach ($pages as $route => $page) {
+        if ($page['parent'] !== $blog) continue;
+        $slug = basename($route);
+        $posts[$slug] = array_merge(['tags' => [], 'published_at' => '', 'updated_at' => ''], $page, ['slug' => $slug, 'route' => $route]);
+    }
+
+    uasort($posts, fn($a, $b) => strcmp($b['created_at'], $a['created_at']));
+
+    return $posts;
+}
+
+// Blog, map and timeline are pages with a special template and a fixed URL.
+const SYSTEM_PAGES = ['blog' => 'Blog', 'map' => 'Map', 'timeline' => 'Timeline'];
+
+function system_url(array $page): ?string
+{
+    $template = $page['template'] ?? '';
+
+    return isset(SYSTEM_PAGES[$template]) ? "/$template" : null;
+}
+
+function system_page(array $pages, string $template): ?array
+{
+    foreach ($pages as $page) {
+        if (($page['template'] ?? '') === $template) return $page;
+    }
+    return null;
+}
+
+function ensure_system_pages(): void
+{
+    $base = pages_base_dir();
+    if (!is_dir($base) || !is_writable($base)) return;
+
+    $lock = fopen("$base/.migration.lock", 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) return;
+
+    $pages = page_tree($base);
+    foreach (SYSTEM_PAGES as $template => $title) {
+        if (system_page($pages, $template) !== null) continue;
+
+        for ($slug = $template, $i = 1; isset($pages[$slug]) || file_exists("$base/$slug"); $i++) {
+            $slug = "$template-$i";
+        }
+
+        $meta = ['title' => $title, 'template' => $template, 'created_at' => date('Y-m-d'), 'is_published' => true];
+        if (mkdir("$base/$slug", 0755)) page_write_file("$base/$slug/default.md", $meta, '');
+    }
+
+    flock($lock, LOCK_UN);
+    fclose($lock);
+}
+
+/** All pages except blog posts. */
+function page_entries(): array
+{
+    $pages = page_tree();
+    $blog = blog_route($pages);
+
+    return array_filter($pages, fn($p) => $blog === null || $p['parent'] !== $blog);
+}
+
+/** Pages with their own content below /p/. */
+function static_pages(): array
+{
+    return array_filter(page_entries(), fn($p) => system_url($p) === null);
+}
+
+/** Moves userdata/content/essay/<slug>/ below the blog page. The originals are copied to page_backup/ first. */
+function migrate_legacy_essays(): void
+{
+    $base = pages_base_dir();
+    $old = dirname($base) . '/essay';
+    if (!is_dir($old) || !is_dir($base)) return;
+
+    $legacy = array_filter(scandir($old), fn($f) => $f[0] !== '.' && is_file("$old/$f/$f.yml"));
+    if (!$legacy) return;
+
+    $lock = fopen("$base/.migration.lock", 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) return;
+
+    $backup = dirname($base) . '/page_backup';
+    if (!is_dir($backup)) mkdir($backup, 0755, true);
+    file_put_contents("$backup/.htaccess", "Require all denied\n");
+
+    foreach ($legacy as $folder) {
+        clearstatcache();
+        $source = "$old/$folder";
+        if (!is_file("$source/$folder.yml")) continue; // another request was faster
+
+        try {
+            $meta = Yaml::parseFile("$source/$folder.yml")['essay'] ?? null;
+        } catch (\Exception $e) {
+            error_log("Post migration skipped $folder: " . $e->getMessage());
+            continue;
+        }
+        if (!is_array($meta)) continue;
+
+        $pages = page_tree($base);
+        $blog = blog_route($pages) ?? create_blog_page($pages);
+        if ($blog === null) break;
+        $blogDir = $pages[$blog]['dir'] ?? "$base/$blog";
+
+        $copy = "$backup/essay-$folder-" . date('Ymd-His');
+        if (!is_dir($copy) && !mkdir($copy, 0755, true)) continue;
+        if (!copy("$source/$folder.yml", "$copy/$folder.yml")) continue;
+        if (is_file("$source/$folder.md") && !copy("$source/$folder.md", "$copy/$folder.md")) continue;
+
+        for ($slug = $folder, $i = 1; isset($pages["$blog/$slug"]) || file_exists("$blogDir/$slug"); $i++) {
+            $slug = "$folder-$i";
+        }
+
+        unset($meta['slug']);
+        $meta['title'] = $meta['title'] ?? ucfirst($folder);
+        $content = is_file("$source/$folder.md") ? file_get_contents("$source/$folder.md") : '';
+
+        if (!mkdir("$blogDir/$slug", 0755) || !page_write_file("$blogDir/$slug/default.md", $meta, $content)) continue;
+
+        unlink("$source/$folder.yml");
+        if (is_file("$source/$folder.md")) unlink("$source/$folder.md");
+        @rmdir($source); // stays if it holds other files
+    }
+
+    flock($lock, LOCK_UN);
+    fclose($lock);
 }

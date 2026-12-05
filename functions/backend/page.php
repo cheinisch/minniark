@@ -52,7 +52,7 @@
 
     function count_pages()
     {
-        return count(page_tree());
+        return count(static_pages());
     }
 
 

@@ -63,6 +63,14 @@ if (preg_match('#^p/([\w\-]+(?:/[\w\-]+)*)$#', $uri, $matches)) {
         exit;
     }
 
+    // blog, map, timeline and posts keep their own URLs
+    $blog = blog_route(page_tree());
+    $target = system_url($page) ?? ($blog !== null && $page['parent'] === $blog ? '/blog/' . basename($page['slug']) : null);
+    if ($target !== null) {
+        header('Location: ' . $target, true, 301);
+        exit;
+    }
+
     $Parsedown = new Parsedown();
     unset($page['dir']);
     $page['content'] = $Parsedown->text($page['content']);
@@ -79,45 +87,23 @@ if (preg_match('#^p/([\w\-]+(?:/[\w\-]+)*)$#', $uri, $matches)) {
 // Dynamischer Blogpost: /blog/<slug>
 // Einzelner Blog-Post anhand des Slugs aus dem Verzeichnisnamen
 if (preg_match('#^blog/([\w\-]+)$#', $uri, $matches)) {
-    $slug = $matches[1]; // z. B. "lorem-ipsum"
+    $post = post_list()[$matches[1]] ?? null;
 
-    $baseDir = realpath(__DIR__ . '/../../userdata/content/essay/');
-    $essayDir = $baseDir . '/' . $slug;
-
-    $yamlPath = $essayDir . '/' . $slug . '.yml';
-    $mdPath = $essayDir . '/' . $slug . '.md';
-
-    if (file_exists($yamlPath) && file_exists($mdPath)) {
-        $yaml = Yaml::parseFile($yamlPath);
-        $essay = $yaml['essay'] ?? [];
-
-        if (!isset($essay['title'])) {
-            $essay['title'] = ucfirst($slug);
-        }
-
-        // Markdown parsen
-        $parsedown = new Parsedown();
-        $essay['slug'] = $slug;
-        $essay['content'] = $parsedown->text(file_get_contents($mdPath));
-        $essay['cover'] = get_cacheimage($essay['cover'] ?? '');
-
-        // Twig-Daten setzen
-        $data['post'] = $essay;
-        $data['title'] = $essay['title'];
-
-        if($essay['is_published'] == false)
-        {
-            echo $twig->render('404.twig', $data);
-            exit;    
-        }
-
-        echo $twig->render('post.twig', $data);
+    if ($post === null || !$post['is_published']) {
+        http_response_code(404);
+        echo $twig->render('404.twig', $data);
         exit;
     }
 
-    // Fehler: Datei nicht vorhanden oder unvollständig
-    http_response_code(404);
-    echo $twig->render('404.twig', $data);
+    $parsedown = new Parsedown();
+    unset($post['dir']);
+    $post['content'] = $parsedown->text($post['content']);
+    $post['cover'] = get_cacheimage($post['cover']);
+
+    $data['post'] = $post;
+    $data['title'] = $post['title'];
+
+    echo $twig->render('post.twig', $data);
     exit;
 }
 

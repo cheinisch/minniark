@@ -19,8 +19,12 @@
             }
             break;
         case "essay":
-            delete_post($filename);
-            header("Location: ../blog.php");
+            if (!removeEssay((string) $filename)) {
+                http_response_code(400);
+                die(htmlspecialchars(languageString('page.delete_failed')));
+            }
+            sitemap();
+            header("Location: ../pages.php?type=post");
             break;
         case "album_img":
             $result = remove_img_from_album($filename, $albumname);
@@ -30,7 +34,7 @@
             }            
             break;
         case "page":
-            if (!removepage((string) $filename)) {
+            if (system_url(page_find((string) $filename) ?? []) !== null || !removepage((string) $filename)) {
                 http_response_code(400);
                 die(htmlspecialchars(languageString('page.delete_failed')));
             }

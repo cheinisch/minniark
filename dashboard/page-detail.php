@@ -6,6 +6,11 @@
   $edit = $_GET['edit'] ?? null;
 
   if ($edit !== null) {
+    $pages = page_tree();
+    if (blog_route($pages) !== null && ($pages[$edit]['parent'] ?? null) === blog_route($pages)) {
+      header('Location: blog-detail.php?edit=' . rawurlencode(basename($edit)));
+      exit;
+    }
     $page = getpageData($edit);
     if (!$page) {
       header('Location: pages.php');
@@ -113,7 +118,7 @@
 					</div>
 					<div class="flex items-center gap-x-4 lg:gap-x-6">
             <?php
-            if ($edit !== null) {
+            if ($edit !== null && system_url($page) === null) {
             ?>
 						<button type="button" id="delete-button"
                     class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold border border-black/20 rounded hover:bg-black/5
@@ -239,7 +244,7 @@
                   <label for="parent" class="block text-xs font-medium"><?php echo languageString('page.parent'); ?></label>
                   <select name="parent" id="parent" class="mt-1 block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
                     <option value=""><?php echo languageString('page.no_parent'); ?></option>
-                    <?php foreach (get_pages() as $option):
+                    <?php foreach (page_entries() as $option):
                       if ($edit !== null && ($option['slug'] === $edit || str_starts_with($option['slug'], $edit . '/'))) continue; ?>
                       <option value="<?php echo htmlspecialchars($option['slug']); ?>" <?php echo $option['slug'] === $page['parent'] ? 'selected' : ''; ?>>
                         <?php echo str_repeat('— ', $option['depth']) . htmlspecialchars($option['title']); ?>
@@ -441,7 +446,7 @@
       window.selectCover = selectCover;
     </script>
     <script src="js/remove_hero_image.js"></script>
-    <?php if ($edit !== null): ?>
+    <?php if ($edit !== null && system_url($page) === null): ?>
     <script>
       document.getElementById('delete-button')?.addEventListener('click', () => {
         if (confirm(<?php echo json_encode(languageString('page.delete_confirm'), JSON_HEX_TAG); ?>)) {

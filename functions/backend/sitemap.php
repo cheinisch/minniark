@@ -197,7 +197,7 @@
 
     function getPageSlugs(): array
     {
-        return array_keys(array_filter(page_tree(), fn($page) => $page['is_published']));
+        return array_keys(array_filter(static_pages(), fn($page) => $page['is_published']));
     }
 
 
@@ -280,42 +280,10 @@ function imageFilename(): array
 
 function existEssays(): bool
 {
-    $baseDir = __DIR__ . '/../../userdata/content/essay/';
-
-    if (!is_dir($baseDir)) {
-        return false;
-    }
-
-    foreach (scandir($baseDir) as $folder) {
-        if ($folder === '.' || $folder === '..' || str_starts_with($folder, '.')) continue;
-
-        $yamlPath = $baseDir . $folder . '/' . $folder . '.yml';
-        if (file_exists($yamlPath)) {
-            return true;
-        }
-    }
-
-    return false;
+    return getEssaySlugs() !== [];
 }
 
 function getEssaySlugs(): array
 {
-    $baseDir = __DIR__ . '/../../userdata/content/essay/';
-    $slugs = [];
-
-    if (!is_dir($baseDir)) {
-        return $slugs;
-    }
-
-    foreach (scandir($baseDir) as $folder) {
-        if ($folder === '.' || $folder === '..' || str_starts_with($folder, '.')) continue;
-
-        $yamlPath = $baseDir . $folder . '/' . $folder . '.yml';
-        if (file_exists($yamlPath)) {
-            $slugs[] = $folder;
-        }
-    }
-
-    return $slugs;
+    return array_keys(array_filter(post_list(), fn($post) => $post['is_published']));
 }
-

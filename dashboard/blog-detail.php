@@ -7,6 +7,10 @@
 
   if ($edit !== null) {
     $essay = getEssayData($edit);
+    if (!$essay) {
+      header('Location: pages.php?type=post');
+      exit;
+    }
   } else {
     $essay = [
       'title'         => null,
@@ -24,7 +28,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo languageString('general.edit'); ?>: <?php echo $essay['title']; ?> - <?php echo get_sitename(); ?></title>
+    <title><?php echo languageString('general.edit'); ?>: <?php echo htmlspecialchars((string) $essay['title']); ?> - <?php echo get_sitename(); ?></title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
@@ -198,7 +202,7 @@
                 <div class="sm:col-span-4">
                   <label for="title" class="block text-xs font-medium"><?php echo languageString('general.title'); ?></label>
                   <div class="mt-1">
-                    <input type="text" name="title" id="title" placeholder="Title" value="<?php echo $essay['title']; ?>"
+                    <input type="text" name="title" id="title" placeholder="Title" value="<?php echo htmlspecialchars((string) $essay['title']); ?>"
                            class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600" />
                   </div>
                 </div>
@@ -207,10 +211,10 @@
                 <div class="sm:col-span-4">
                   <label for="foldername" class="block text-xs font-medium"><?php echo languageString('blog.foldername'); ?></label>
                   <div class="mt-1 flex items-stretch overflow-hidden outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-cyan-600">
-                    <span class="shrink-0 px-3 py-2 text-xs text-black/60 dark:text-gray-400 bg-black/5 dark:bg-white/5 select-none">/userdata/content/essays/</span>
-                    <input type="text" name="foldername" id="foldername" readonly value="<?php echo $essay['slug']; ?>"
+                    <span class="shrink-0 px-3 py-2 text-xs text-black/60 dark:text-gray-400 bg-black/5 dark:bg-white/5 select-none">/userdata/content/page/</span>
+                    <input type="text" name="foldername" id="foldername" readonly value="<?php echo htmlspecialchars((string) $essay['slug']); ?>"
                            class="min-w-0 grow bg-white dark:bg-black px-3 py-2 text-sm focus:outline-none" />
-                    <input type="hidden" id="original_foldername" name="original_foldername" value="<?php echo $essay['slug']; ?>">
+                    <input type="hidden" id="original_foldername" name="original_foldername" value="<?php echo htmlspecialchars((string) $essay['slug']); ?>">
                   </div>
                 </div>
 
@@ -220,7 +224,7 @@
                   <div class="mt-1">
                     <div data-md-editor data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","|","preview","fullscreen"]'>
                   <textarea name="content" id="content" rows="12"
-                              class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600"><?php echo $essay['content']; ?></textarea>
+                              class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600"><?php echo htmlspecialchars((string) $essay['content']); ?></textarea>
                   </div>
                 </div>
 
@@ -236,7 +240,7 @@
 
                 <!-- Hero Image -->
                 <div class="col-span-full">
-                  <input type="hidden" name="cover" id="cover" value="<?php echo $essay['cover']; ?>">
+                  <input type="hidden" name="cover" id="cover" value="<?php echo htmlspecialchars((string) $essay['cover']); ?>">
                   <label class="block text-xs font-medium mb-2"><?php echo languageString('blog.heroimage'); ?></label>
 
                   <div class="w-full max-w-xl rounded border border-black/10 dark:border-white/10 overflow-hidden bg-black/5 dark:bg-white/5">
@@ -290,7 +294,7 @@
                   <label for="published_at" class="block text-xs font-medium mb-1"><?php echo languageString('blog.settings.published-date'); ?></label>
                   <input type="date" id="published_at" name="published_at"
                          class="w-full border border-black/10 dark:border-white/10 px-3 py-2 text-sm bg-white dark:bg-neutral-900"
-                         value="<?php echo $essay['published_at']; ?>"/>
+                         value="<?php echo htmlspecialchars((string) $essay['published_at']); ?>"/>
                 </div>
 
                 <!-- Actions -->
@@ -519,7 +523,7 @@
         document.getElementById('deleteModal').removeAttribute('open');
       });
       document.getElementById('confirmDelete').addEventListener('click', function() {
-        const filename = "<?php echo $essay['source_path'] ?? '';?>";
+        const filename = <?php echo json_encode((string) ($essay['slug'] ?? ''), JSON_HEX_TAG); ?>;
         if (!filename) return document.getElementById('deleteModal').removeAttribute('open');
         window.location.href = MinniarkCSRF.url(`/dashboard/backend_api/delete.php?type=essay&filename=${encodeURIComponent(filename)}`);
       });

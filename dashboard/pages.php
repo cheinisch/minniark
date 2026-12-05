@@ -7,6 +7,7 @@
   $filterYear = isset($_GET['year']) ? $_GET['year'] : null;
   $filterRating = isset($_GET['rating']) ? $_GET['rating'] : null;
   $filterTag = isset($_GET['tag']) ? $_GET['tag'] : null;
+  $onlyPosts = ($_GET['type'] ?? '') === 'post';
   $filterCountry = isset($_GET['country']) ? $_GET['country'] : null;
 
   $sort = isset($_GET['sort']) ? $_GET['sort'] : null;
@@ -98,6 +99,12 @@
 						</div>
 					</div>
 					<div class="flex items-center gap-x-4 lg:gap-x-6">
+						<a href="?<?php echo $onlyPosts ? '' : 'type=post'; ?>" class="text-sm text-gray-800 dark:text-gray-400">
+							<?php echo languageString($onlyPosts ? 'page.show_all' : 'page.show_posts'); ?>
+						</a>
+						<a href="blog-detail.php?post=new" class="text-sm text-gray-800 dark:text-gray-400">
+							<?php echo languageString('page.new_post'); ?>
+						</a>
 						<a href="page-detail.php?post=new"
 						id="newPageBtn"
 						class="inline-flex items-center gap-2 -m-2.5 p-2.5 text-gray-800 hover:text-gray-500 dark:text-gray-400 dark:hover:text-gray-300">
@@ -196,9 +203,18 @@
 					<div class="divide-y divide-black/10 dark:divide-white/10">
 						<!-- Eintrag 1 -->
 						<?php
-						$pages = get_pages($filterYear);
+						$allPages = page_tree();
+						$blog = blog_route($allPages);
+						$pages = $onlyPosts ? get_posts($filterYear, $filterTag) : get_pages($filterYear);
+
 						foreach($pages as $page)
 						{
+							$isPost = $blog !== null && $page['parent'] === $blog;
+							$editUrl = $isPost
+								? 'blog-detail.php?edit=' . rawurlencode(basename($page['slug']))
+								: 'page-detail.php?edit=' . rawurlencode($page['slug']);
+							$isSystem = system_url($page) !== null;
+							$deleteUrl = 'backend_api/delete.php?type=' . ($isPost ? 'essay' : 'page') . '&filename=' . rawurlencode($isPost ? basename($page['slug']) : $page['slug']);
 							if($page['cover'] == "" || $page['cover'] == null)
 							{
 								$page['cover'] = "img/placeholder.png";
@@ -211,8 +227,8 @@
 						<img src="<?php echo $page['cover']; ?>" alt="" class="size-24 object-cover rounded border border-black/10 dark:border-white/10 hidden sm:block" />
 						<div class="flex-1 min-w-0">
 							<div class="flex items-start justify-between gap-4">
-							<a href="page-detail.php?edit=<?php echo rawurlencode($page['slug']); ?>" class="text-base font-semibold text-black hover:underline dark:text-white">
-								<?php echo htmlspecialchars($page['title']); ?>
+							<a href="<?php echo htmlspecialchars($editUrl); ?>" class="text-base font-semibold text-black hover:underline dark:text-white">
+								<?php echo htmlspecialchars($page['title']) . ($isPost ? ' <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-cyan-600 text-white">' . htmlspecialchars(languageString('page.post_label')) . '</span>' : ''); ?>
 							</a>
 								<?php
 									if($page['is_published'])
@@ -223,24 +239,20 @@
 									}
 								?>
 							</div>
-							<div class="mt-1 text-xs text-black/60 dark:text-gray-400">
-							<span>by <strong>alex</strong></span>
-							<span class="mx-2">•</span>
-							<time datetime="2025-06-12">12 Jun 2025</time>
-							<span class="mx-2">•</span>
-							<span>5 min read</span>
-							</div>
+							<div class="mt-1 text-xs text-black/60 dark:text-gray-400"><?php echo htmlspecialchars($page['created_at']); ?></div>
 
 							<p class="mt-2 line-clamp-2 text-sm text-black/80 dark:text-gray-300">
 							<?php echo htmlspecialchars($page['content']); ?>
 							</p>
 						</div>
 						<div class="shrink-0 flex flex-col gap-2">
-							<a href="page-detail.php?edit=<?php echo rawurlencode($page['slug']); ?>"
+							<a href="<?php echo htmlspecialchars($editUrl); ?>"
 							class="text-xs text-black dark:text-white px-2 py-1 rounded border border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"><?php echo languageString('general.edit'); ?></a>
-							<a href="backend_api/delete.php?type=page&amp;filename=<?php echo rawurlencode($page['slug']); ?>"
+							<?php if (!$isSystem): ?>
+							<a href="<?php echo htmlspecialchars($deleteUrl); ?>"
 							onclick="return confirm(<?php echo htmlspecialchars(json_encode(languageString('page.delete_confirm'))); ?>)"
 							class="text-xs px-2 py-1 rounded bg-red-600 text-white hover:bg-red-500 dark:bg-red-500 dark:hover:bg-red-400"><?php echo languageString('general.delete'); ?></a>
+							<?php endif; ?>
 						</div>
 						</article>
 						<?php } ?>

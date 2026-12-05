@@ -389,6 +389,10 @@
         }
     },
     "page": {
+        "post_label": "Post",
+        "new_post": "Neuer Post",
+        "show_posts": "Blogposts",
+        "show_all": "Alle Seiten",
         "parent": "Übergeordnete Seite",
         "no_parent": "Keine (oberste Ebene)",
         "order": "Position im Menü",

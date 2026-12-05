@@ -388,6 +388,10 @@
         }
     },
     "page": {
+        "post_label": "Post",
+        "new_post": "New post",
+        "show_posts": "Blog posts",
+        "show_all": "All pages",
         "parent": "Parent page",
         "no_parent": "None (top level)",
         "order": "Menu position",

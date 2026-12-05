@@ -14,7 +14,7 @@
             header("Location: ../media.php");
             break;
         case "essay":
-            delete_post($filename);
-            header("Location: ../blog.php");
+            removeEssay((string) $filename);
+            header("Location: ../pages.php?type=post");
             break;
     }

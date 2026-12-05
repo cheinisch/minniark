@@ -35,4 +35,9 @@
 								</li>
 							</ul>
 						</li>
+						<li>
+							<div class="text-xs/6 font-semibold text-gray-400"><?php echo languageString('page.show_posts'); ?></div>
+							<ul role="list" class="mt-1 space-y-1"><?php get_posttaglist(false); ?></ul>
+						</li>
+					
 					</ul>

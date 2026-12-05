@@ -50,8 +50,6 @@ footer { padding: 2rem; text-align: center; color: var(--muted); border-top: 1px
 .single { margin: 0; padding: 2rem 1rem; }
 .single > img { margin: 0 auto; max-height: 80vh; width: auto; }
 .single figcaption { max-width: 46rem; margin: 2rem auto 0; }
-.hero { min-height: 70vh; display: flex; align-items: flex-end; background: #171717 center / cover no-repeat; }
-.hero h1 { width: 100%; margin: 0; padding: 6rem clamp(1rem, 6vw, 6rem) 2rem; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
 .pagination { display: flex; justify-content: center; gap: 2rem; padding: 2rem 0; }
 #map { height: 70vh; position: relative; z-index: 1; }
 

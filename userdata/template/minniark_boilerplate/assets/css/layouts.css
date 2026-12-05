@@ -1,10 +1,6 @@
-/* Page layouts: wide, hero, overview */
+/* Page layout: overview */
 .mn-wide { width: 100%; padding: 2rem clamp(1rem, 4vw, 4rem); box-sizing: border-box; }
 .mn-wide img { max-width: 100%; height: auto; }
-.mn-wide .mn-cover { width: 100%; }
-.mn-hero { position: relative; min-height: 70vh; display: flex; align-items: flex-end; background: #171717 center / cover no-repeat; }
-.mn-hero h2 { margin: 0; width: 100%; padding: 6rem clamp(1rem, 6vw, 6rem) 2rem; font-size: clamp(2rem, 5vw, 3.5rem); color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
-.mn-text { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem; }
 .mn-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); margin: 2rem 0; padding: 0; list-style: none; }
 .mn-card { display: block; height: 100%; color: inherit; text-decoration: none; border: 1px solid rgba(128, 128, 128, .3); border-radius: .25rem; overflow: hidden; }
 .mn-card:hover, .mn-card:focus-visible { border-color: rgba(128, 128, 128, .9); }

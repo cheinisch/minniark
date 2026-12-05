@@ -99,7 +99,7 @@
             if(!empty($pageList))
             {
                 foreach ($pageList as $page) {
-                    $nav[] = ['title' => $page['title'], 'url' => '/p/'.$page['slug']];
+                    $nav[] = $page;
                 }
             }
         }

@@ -272,7 +272,7 @@
 								$pages = get_pages();
 								foreach ($pages as $page) {
 									$title = htmlspecialchars($page['title']);
-									$slug  = generateSlug($page['title']);
+									$slug  = htmlspecialchars($page['slug']);
 									echo '<li draggable="true" data-label="'.$title.'" data-link="/p/'.$slug.'" class="cursor-move p-2 bg-white dark:bg-gray-950 border border-black/10 dark:border-white/10 shadow-xs text-sm">Page: '.$title.'</li>';
 								}
 								?>

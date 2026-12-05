@@ -207,12 +207,12 @@
 							}
 										
 						?>
-						<article class="p-4 flex gap-4">
+						<article class="p-4 flex gap-4" style="padding-left: <?php echo 1 + 2 * $page['depth']; ?>rem">
 						<img src="<?php echo $page['cover']; ?>" alt="" class="size-24 object-cover rounded border border-black/10 dark:border-white/10 hidden sm:block" />
 						<div class="flex-1 min-w-0">
 							<div class="flex items-start justify-between gap-4">
-							<a href="page-detail.php?edit=<?php echo $page['slug']; ?>" class="text-base font-semibold text-black hover:underline dark:text-white">
-								<?php echo $page['title']; ?>
+							<a href="page-detail.php?edit=<?php echo rawurlencode($page['slug']); ?>" class="text-base font-semibold text-black hover:underline dark:text-white">
+								<?php echo htmlspecialchars($page['title']); ?>
 							</a>
 								<?php
 									if($page['is_published'])
@@ -232,13 +232,14 @@
 							</div>
 
 							<p class="mt-2 line-clamp-2 text-sm text-black/80 dark:text-gray-300">
-							<?php echo $page['content']; ?>
+							<?php echo htmlspecialchars($page['content']); ?>
 							</p>
 						</div>
 						<div class="shrink-0 flex flex-col gap-2">
-							<a href="page-detail.php?edit=<?php echo $page['slug']; ?>"
+							<a href="page-detail.php?edit=<?php echo rawurlencode($page['slug']); ?>"
 							class="text-xs text-black dark:text-white px-2 py-1 rounded border border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"><?php echo languageString('general.edit'); ?></a>
-							<a href="backend_api/delete_post.php?id=1"
+							<a href="backend_api/delete.php?type=page&amp;filename=<?php echo rawurlencode($page['slug']); ?>"
+							onclick="return confirm(<?php echo htmlspecialchars(json_encode(languageString('page.delete_confirm'))); ?>)"
 							class="text-xs px-2 py-1 rounded bg-red-600 text-white hover:bg-red-500 dark:bg-red-500 dark:hover:bg-red-400"><?php echo languageString('general.delete'); ?></a>
 						</div>
 						</article>

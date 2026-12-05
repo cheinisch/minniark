@@ -388,6 +388,13 @@
         }
     },
     "page": {
+        "parent": "Parent page",
+        "no_parent": "None (top level)",
+        "order": "Menu position",
+        "order_hint": "Leave empty to hide the page from the automatic menu.",
+        "delete_confirm": "Delete this page?",
+        "save_failed": "The page could not be saved.",
+        "delete_failed": "The page could not be deleted. Remove its subpages first.",
         "foldername": "Foldername",
         "content": "Content",
         "heroimage": "Heroimage",

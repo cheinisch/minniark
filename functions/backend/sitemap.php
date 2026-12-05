@@ -117,7 +117,7 @@
 
         if (existPages()) {
             foreach (getPageSlugs() as $slug) {
-                $urls[] = "$baseUrl/p/" . urlencode($slug);
+                $urls[] = "$baseUrl/p/" . implode('/', array_map('rawurlencode', explode('/', $slug)));
             }
         }
 
@@ -192,43 +192,12 @@
 
     function existPages(): bool
     {
-        $baseDir = __DIR__ . '/../../userdata/content/page/';
-
-        if (!is_dir($baseDir)) {
-            return false;
-        }
-
-        foreach (scandir($baseDir) as $folder) {
-            if ($folder === '.' || $folder === '..' || str_starts_with($folder, '.')) continue;
-
-            $yamlPath = $baseDir . $folder . '/' . $folder . '.yml';
-            if (file_exists($yamlPath)) {
-                return true;
-            }
-        }
-
-        return false;
+        return getPageSlugs() !== [];
     }
 
     function getPageSlugs(): array
     {
-        $baseDir = __DIR__ . '/../../userdata/content/page/';
-        $slugs = [];
-
-        if (!is_dir($baseDir)) {
-            return $slugs;
-        }
-
-        foreach (scandir($baseDir) as $folder) {
-            if ($folder === '.' || $folder === '..' || str_starts_with($folder, '.')) continue;
-
-            $yamlPath = $baseDir . $folder . '/' . $folder . '.yml';
-            if (file_exists($yamlPath)) {
-                $slugs[] = $folder;
-            }
-        }
-
-        return $slugs;
+        return array_keys(array_filter(page_tree(), fn($page) => $page['is_published']));
     }
 
 

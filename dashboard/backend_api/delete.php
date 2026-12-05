@@ -29,6 +29,14 @@
                 header("Location: ../album-detail.php?album=".$albumname);
             }            
             break;
+        case "page":
+            if (!removepage((string) $filename)) {
+                http_response_code(400);
+                die(htmlspecialchars(languageString('page.delete_failed')));
+            }
+            sitemap();
+            header("Location: ../pages.php");
+            break;
         case "album":
             $result = removeAlbum($albumname);
             if($result)

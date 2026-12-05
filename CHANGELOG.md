@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+### Added
+- Grav-style page structure: `userdata/content/page/[NN.]slug/default.md` with YAML frontmatter, including subpages (`/p/parent/child`)
+- Parent page and menu position can be set in the page editor
+
+### Changed
+- Existing pages are converted automatically; the original files are kept in `userdata/content/page_backup/`
+
+### Fixed
+- Deleting pages did not work
+- Menu editor linked pages by title instead of their folder name
+
 ### Security
 - CSRF protection for all dashboard forms, AJAX requests and action links (token is attached automatically)
 - Login check added to endpoints that were reachable without login (pages, essays, collections, albums, start page, navigation, plugin and site settings, backup deletion, cache rebuild)

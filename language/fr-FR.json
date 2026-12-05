@@ -389,6 +389,13 @@
         }
     },
     "page": {
+        "parent": "Page parente",
+        "no_parent": "Aucune (niveau supérieur)",
+        "order": "Position dans le menu",
+        "order_hint": "Laisser vide pour masquer la page du menu automatique.",
+        "delete_confirm": "Supprimer cette page ?",
+        "save_failed": "La page n’a pas pu être enregistrée.",
+        "delete_failed": "La page n’a pas pu être supprimée. Supprimez d’abord ses sous-pages.",
         "foldername": "Nom du dossier",
         "content": "Contenu",
         "heroimage": "Image principale",

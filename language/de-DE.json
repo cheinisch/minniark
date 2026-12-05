@@ -389,6 +389,13 @@
         }
     },
     "page": {
+        "parent": "Übergeordnete Seite",
+        "no_parent": "Keine (oberste Ebene)",
+        "order": "Position im Menü",
+        "order_hint": "Leer lassen, um die Seite im automatischen Menü auszublenden.",
+        "delete_confirm": "Diese Seite löschen?",
+        "save_failed": "Die Seite konnte nicht gespeichert werden.",
+        "delete_failed": "Die Seite konnte nicht gelöscht werden. Entferne zuerst die Unterseiten.",
         "foldername": "Ordnername",
         "content": "Inhalt",
         "heroimage": "Hero-Bild",

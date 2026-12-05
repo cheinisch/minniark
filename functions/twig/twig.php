@@ -53,48 +53,25 @@ foreach ($pluginDirs as $pluginDir) {
 $data['plugin'] = $pluginTwigData;
 $data['plugin_snippet'] = $pluginTwigSnippets;
 
-// Einzelne statische Seite per Slug: /p/<slug>
+// Einzelne statische Seite: /p/<slug> bzw. /p/<eltern>/<slug>
+if (preg_match('#^p/([\w\-]+(?:/[\w\-]+)*)$#', $uri, $matches)) {
+    $page = page_find($matches[1]);
 
-if (preg_match('#^p/([\w\-]+)$#', $uri, $matches)) {
-    $slug = $matches[1]; // z. B. "impressum"
-
-    $baseDir = realpath(__DIR__ . '/../../userdata/content/page/' . $slug);
-    $yamlPath = $baseDir . '/' . $slug . '.yml';
-    $mdPath = $baseDir . '/' . $slug . '.md';
-
-    if ($baseDir && file_exists($yamlPath) && file_exists($mdPath)) {
-        $yaml = Yaml::parseFile($yamlPath);
-        $page = $yaml['page'] ?? [];
-
-        if (!isset($page['title'])) {
-            http_response_code(404);
-            echo $twig->render('404.twig', $data);
-            exit;
-        }
-
-        $Parsedown = new Parsedown();
-        $content = file_get_contents($mdPath);
-
-        $page['slug'] = $slug;
-        $page['content'] = $Parsedown->text($content);
-        $page['cover'] = get_cacheimage($page['cover'] ?? '');
-
-        $data['page'] = $page;
-        $data['title'] = $page['title'];
-
-        if($page['is_published'] == false)
-        {
-            echo $twig->render('404.twig', $data);
-            exit;    
-        }
-
-        echo $twig->render('page.twig', $data);
+    if ($page === null || !$page['is_published']) {
+        http_response_code(404);
+        echo $twig->render('404.twig', $data);
         exit;
     }
 
-    // Fehlerfall
-    http_response_code(404);
-    echo $twig->render('404.twig', $data);
+    $Parsedown = new Parsedown();
+    unset($page['dir']);
+    $page['content'] = $Parsedown->text($page['content']);
+    $page['cover'] = get_cacheimage($page['cover']);
+
+    $data['page'] = $page;
+    $data['title'] = $page['title'];
+
+    echo $twig->render('page.twig', $data);
     exit;
 }
 

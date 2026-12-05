@@ -2,218 +2,68 @@
 
     require_once(__DIR__ . "/../../vendor/autoload.php");
 
-    use Symfony\Component\Yaml\Yaml;
+    require_once __DIR__ . '/../pagetree.php';
 
     function saveNewPage(
         string $title,
         string $content,
         bool $isPublished = false,
-        string $cover = ''
+        string $cover = '',
+        string $parent = '',
+        ?int $order = null
     ): string {
-        $baseDir = __DIR__ . '/../../userdata/content/page/';
-        $baseSlug = generateSlug($title);
-        $slug = $baseSlug;
-        $i = 1;
+        $meta = ['title' => $title, 'is_published' => $isPublished, 'cover' => $cover];
 
-        // Slug eindeutig machen
-        while (is_dir($baseDir . $slug)) {
-            $slug = $baseSlug . '-' . $i;
-            $i++;
-        }
-
-        $pageDir = $baseDir . $slug . '/';
-        mkdir($pageDir, 0755, true);
-
-        $yamlPath = $pageDir . $slug . '.yml';
-        $mdPath = $pageDir . $slug . '.md';
-        $now = date('Y-m-d');
-
-        $data = [
-            'page' => [
-                'title' => $title,
-                'slug' => $slug,
-                'created_at' => $now,
-                'is_published' => $isPublished,
-                'cover' => $cover,
-            ]
-        ];
-
-        file_put_contents($yamlPath, Yaml::dump($data, 2, 4));
-        file_put_contents($mdPath, $content);
-
-        return $slug;
+        return page_store(null, generateSlug($title), $parent, $order, $meta, $content) ?? '';
     }
 
     function updatepage(string $slug, array $data, string $oldSlug): bool
     {
-        $baseDir = __DIR__ . '/../../userdata/content/page/';
-        $oldPath = $baseDir . $oldSlug . '/';
-        $newPath = $baseDir . $slug . '/';
+        $page = page_find($oldSlug);
+        if ($page === null) return false;
 
-        // Slug-Wechsel → Ordner umbenennen
-        if ($slug !== $oldSlug) {
-            if (is_dir($oldPath)) {
-                rename($oldPath, $newPath);
-            } else {
-                mkdir($newPath, 0755, true);
-            }
+        $meta = array_intersect_key($data, array_flip(['title', 'cover', 'is_published']));
+        $parent = $data['parent'] ?? $page['parent'];
+        $order = array_key_exists('order', $data) ? $data['order'] : $page['order'];
 
-            // Alte YAML/MD im neuen Ordner löschen, falls durch rename übernommen
-            @unlink($newPath . $oldSlug . '.yml');
-            @unlink($newPath . $oldSlug . '.md');
-        } elseif (!is_dir($newPath)) {
-            mkdir($newPath, 0755, true);
-        }
-
-        $yamlPath = $newPath . $slug . '.yml';
-        $mdPath = $newPath . $slug . '.md';
-
-        // Bestehende YAML laden (egal ob neuer oder alter Slug)
-        $existingYaml = file_exists($yamlPath)
-            ? Yaml::parseFile($yamlPath)
-            : (file_exists($oldPath . $oldSlug . '.yml')
-                ? Yaml::parseFile($oldPath . $oldSlug . '.yml')
-                : []);
-
-        $page = $existingYaml['page'] ?? [];
-
-        // ✨ created_at erhalten oder setzen
-        $page['created_at'] = $page['created_at'] ?? date('Y-m-d');
-
-        // Felder aktualisieren
-        $page['title'] = $data['title'] ?? $page['title'] ?? '';
-        $page['cover'] = $data['cover'] ?? $page['cover'] ?? '';
-        $page['slug'] = $slug;
-        $page['is_published'] = $data['is_published'];
-
-        // YAML speichern
-        $yamlOK = file_put_contents($yamlPath, Yaml::dump(['page' => $page], 2, 4)) !== false;
-
-        // Markdown speichern
-        $mdOK = true;
-        if (isset($data['content'])) {
-            $mdOK = file_put_contents($mdPath, $data['content']) !== false;
-        }
-
-        if (!$yamlOK || !$mdOK) {
-            error_log("updatepage fehlgeschlagen – YAML OK: " . ($yamlOK ? 'ja' : 'nein') . ", MD OK: " . ($mdOK ? 'ja' : 'nein'));
-        }
-
-        return $yamlOK && $mdOK;
+        return page_store($oldSlug, basename($slug), $parent, $order, $meta, $data['content'] ?? $page['content']) !== null;
     }
 
-
-
+    // Pages with subpages are not removed.
     function removepage(string $slug): bool
     {
-        $pageDir = __DIR__ . '/../../userdata/content/page/';
-        $yamlPath = $pageDir . $slug . '.yml';
-        $mdPath = $pageDir . $slug . '.md';
+        $page = page_find($slug);
+        if ($page === null || glob($page['dir'] . '/*', GLOB_ONLYDIR)) return false;
 
-        $success = true;
-
-        if (file_exists($yamlPath)) {
-            $success &= unlink($yamlPath);
+        foreach (array_diff(scandir($page['dir']), ['.', '..']) as $file) {
+            if (!unlink($page['dir'] . '/' . $file)) return false;
         }
 
-        if (file_exists($mdPath)) {
-            $success &= unlink($mdPath);
-        }
-
-        return $success;
+        return rmdir($page['dir']);
     }
 
 
     function getpageData(string $slug): array
     {
-        $pageDir = __DIR__ . '/../../userdata/content/page/' . $slug . '/';
-        $yamlPath = $pageDir . $slug . '.yml';
-        $mdPath = $pageDir . $slug . '.md';
-
-        if (!file_exists($yamlPath)) {
-            error_log("page nicht gefunden: $slug");
-            return [];
-        }
-
-        // YAML laden
-        $yaml = Yaml::parseFile($yamlPath);
-        $data = $yaml['page'] ?? [];
-
-        // Markdown laden
-        $data['content'] = file_exists($mdPath) ? file_get_contents($mdPath) : '';
-
-        // Slug ergänzen zur Sicherheit
-        $data['slug'] = $slug;
-
-        // Standardwerte für fehlende Felder
-        $defaults = [
-            'title' => '',
-            'created_at' => '',
-            'cover' => '',
-            'is_published' => false,
-            'content' => '',
-        ];
-
-        return array_merge($defaults, $data);
+        return page_find($slug) ?? [];
     }
 
 
 
     function count_pages()
     {
-        $pageDir = __DIR__ . '/../../userdata/content/page/';
-
-        $folderCount = count_subfolders($pageDir);
-
-        error_log("Anzahl erkannter Ordner: " . $folderCount); // Zum Testen
-
-        return $folderCount;
+        return count(page_tree());
     }
 
 
     function get_pageyearlist(bool $mobile): void
     {
-        $baseDir = realpath(__DIR__ . '/../../userdata/content/page/');
         $yearCounts = [];
-        $debug = false; // Debugging aktivieren bei Bedarf
 
-        if (!$baseDir || !is_dir($baseDir)) {
-            error_log("Verzeichnis nicht gefunden: $baseDir");
-            return;
-        }
-
-        $folders = scandir($baseDir);
-        if ($debug) error_log("Inhalt von $baseDir: " . print_r($folders, true));
-
-        foreach ($folders as $folder) {
-            if ($folder === '.' || $folder === '..') continue;
-
-            $folderPath = $baseDir . DIRECTORY_SEPARATOR . $folder;
-            if (!is_dir($folderPath)) continue;
-
-            $yamlFile = $folderPath . DIRECTORY_SEPARATOR . $folder . '.yml';
-            if (!file_exists($yamlFile)) {
-                if ($debug) error_log("YAML fehlt: $yamlFile");
-                continue;
-            }
-
-            $yaml = Yaml::parseFile($yamlFile);
-            $page = $yaml['page'] ?? [];
-
-            $createdAt = $page['created_at'] ?? null;
-            if (!$createdAt || strlen($createdAt) < 4) {
-                if ($debug) error_log("created_at fehlt oder ungültig: $yamlFile");
-                continue;
-            }
-
-            $year = substr($createdAt, 0, 4);
+        foreach (page_tree() as $page) {
+            $year = substr($page['created_at'], 0, 4);
             if (!ctype_digit($year)) continue;
-
-            if (!isset($yearCounts[$year])) {
-                $yearCounts[$year] = 0;
-            }
-
-            $yearCounts[$year]++;
+            $yearCounts[$year] = ($yearCounts[$year] ?? 0) + 1;
         }
 
         ksort($yearCounts);
@@ -227,60 +77,18 @@
             </a>
             </li>\n";
         }
-
-        if ($debug) error_log("Finale Jahresverteilung: " . print_r($yearCounts, true));
     }
 
         
     function get_pages($year = null): array
     {
-        error_log("Starte Funktion");
-        $baseDir = realpath(__DIR__ . '/../../userdata/content/page/');
         $pages = [];
 
-        if (!$baseDir || !is_dir($baseDir)) {
-            error_log("Verzeichnis nicht gefunden: $baseDir");
-            return [];
+        foreach (page_tree() as $page) {
+            if ($year !== null && substr($page['created_at'], 0, 4) !== $year) continue;
+            $page['content'] = mb_substr(strip_tags($page['content']), 0, 500) . '...';
+            $pages[] = $page;
         }
 
-        foreach (scandir($baseDir) as $folder) {
-            if ($folder === '.' || $folder === '..') continue;
-
-            $folderPath = $baseDir . DIRECTORY_SEPARATOR . $folder;
-            if (!is_dir($folderPath)) continue;
-
-            $yamlPath = $folderPath . DIRECTORY_SEPARATOR . $folder . '.yml';
-            $mdPath = $folderPath . DIRECTORY_SEPARATOR . $folder . '.md';
-
-            if (!file_exists($yamlPath)) {
-                error_log("Fehlende YAML: $yamlPath");
-                continue;
-            }
-
-            $yaml = Yaml::parseFile($yamlPath);
-            $data = $yaml['page'] ?? [];
-
-            if (!isset($data['title'], $data['created_at'])) {
-                error_log("Ungültige Struktur in: $yamlPath");
-                continue;
-            }
-
-            $pageYear = substr($data['created_at'], 0, 4);
-
-
-            if (($year !== null && $pageYear !== $year)) {
-                continue;
-            }
-
-            $content = file_exists($mdPath) ? file_get_contents($mdPath) : '';
-            $excerpt = mb_substr(strip_tags($content), 0, 500) . '...';
-
-            $data['slug'] = $folder;
-            $data['content'] = $excerpt;
-            $pages[] = $data;
-        }
-
-        usort($pages, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
-        error_log("Ende Funktion");
         return $pages;
     }

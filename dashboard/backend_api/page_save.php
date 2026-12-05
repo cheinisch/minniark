@@ -5,15 +5,12 @@ require_once __DIR__ . '/../../functions/function_backend.php';
 security_checklogin();
 require_once __DIR__ . '/../../vendor/autoload.php'; // für Yaml
 
-use Symfony\Component\Yaml\Yaml;
-
 // POST-Daten abholen
 $title = trim($_POST['title'] ?? '');
 $content = trim($_POST['content'] ?? '');
 $foldername = trim($_POST['foldername'] ?? '');
 $original = trim($_POST['original_foldername'] ?? '');
 $cover = trim($_POST['cover'] ?? '');
-$published_at = trim($_POST['published_at'] ?? '');
 
 // Validierung
 if (empty($title) || empty($foldername)) {
@@ -22,52 +19,23 @@ if (empty($title) || empty($foldername)) {
 
 $isPublished = false;
 
-if($_POST['is_published'] == "true")
-{
+if (($_POST['is_published'] ?? '') === 'true') {
     $isPublished = true;
-}else{
-    $isPublished = false;
 }
 
-// Slug normalisieren
-$slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $foldername), '-'));
-$originalSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $original), '-'));
+$parent = trim($_POST['parent'] ?? '');
+$orderInput = trim($_POST['order'] ?? '');
+$order = ctype_digit($orderInput) ? (int) $orderInput : null;
 
-$pageDir = __DIR__ . '/../../userdata/content/page/';
-$targetPath = $pageDir . $slug;
+$meta = ['title' => $title, 'cover' => $cover, 'is_published' => $isPublished];
 
-// Neuer Eintrag?
-if (empty($original)) {
-    // Sicherstellen, dass der Slug eindeutig ist
-    $uniqueSlug = $slug;
-    $i = 1;
-    while (is_dir($pageDir . $uniqueSlug)) {
-        $uniqueSlug = $slug . '-' . $i;
-        $i++;
-    }
-    $slug = $uniqueSlug;
+$route = page_store($original === '' ? null : $original, basename($foldername), $parent, $order, $meta, $content);
 
-    saveNewPage($title, $content, $isPublished, $cover);
-
-    header("Location: ../page-detail.php?edit=$slug");
-    exit;
-} else {
-    // Update bestehenden Eintrag
-    $data = [
-        'title' => $title,
-        'content' => $content,
-        'cover' => $cover,
-        'published_at' => $published_at,
-        'is_published' => $isPublished
-    ];
-
-    $success = updatepage($slug, $data, $originalSlug);
-
-    if ($success) {
-        sitemap();
-        header("Location: ../page-detail.php?edit=$slug");
-        exit;
-    } else {
-        echo "Fehler beim Speichern des pages.";
-    }
+if ($route === null) {
+    http_response_code(400);
+    die(htmlspecialchars(languageString('page.save_failed')));
 }
+
+sitemap();
+header('Location: ../page-detail.php?edit=' . rawurlencode($route));
+exit;

@@ -6,7 +6,11 @@
   $edit = $_GET['edit'] ?? null;
 
   if ($edit !== null) {
-    $page = GetPageData($edit);
+    $page = getpageData($edit);
+    if (!$page) {
+      header('Location: pages.php');
+      exit;
+    }
   } else {
     $page = [
       'title'        => null,
@@ -14,6 +18,8 @@
       'content'      => null,
       'is_published' => "false",
       'cover'        => "",
+      'parent'       => '',
+      'order'        => null,
     ];
   }
 ?>
@@ -22,7 +28,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo languageString('general.edit'); ?>: <?php echo $page['title']; ?> - <?php echo get_sitename(); ?></title>
+    <title><?php echo languageString('general.edit'); ?>: <?php echo htmlspecialchars((string) $page['title']); ?> - <?php echo get_sitename(); ?></title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     <link rel="stylesheet" href="../vendor/cheinisch/markdown-editor/public/md-editor.css">
@@ -212,7 +218,7 @@
                 <div class="sm:col-span-4">
                   <label for="title" class="block text-xs font-medium"><?php echo languageString('general.title'); ?></label>
                   <div class="mt-1">
-                    <input type="text" name="title" id="title" placeholder="title" value="<?php echo $page['title']; ?>"
+                    <input type="text" name="title" id="title" placeholder="title" value="<?php echo htmlspecialchars((string) $page['title']); ?>"
                            class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600" />
                   </div>
                 </div>
@@ -221,11 +227,33 @@
                 <div class="sm:col-span-4">
                   <label for="foldername" class="block text-xs font-medium"><?php echo languageString('page.foldername'); ?></label>
                   <div class="mt-1 flex items-stretch overflow-hidden outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-cyan-600">
-                    <span class="shrink-0 px-3 py-2 text-xs text-black/60 dark:text-gray-400 bg-black/5 dark:bg-white/5 select-none">/userdata/content/pages/</span>
-                    <input type="text" name="foldername" id="foldername" readonly value="<?php echo $page['slug']; ?>"
+                    <span class="shrink-0 px-3 py-2 text-xs text-black/60 dark:text-gray-400 bg-black/5 dark:bg-white/5 select-none">/userdata/content/page/</span>
+                    <input type="text" name="foldername" id="foldername" readonly value="<?php echo htmlspecialchars(basename((string) $page['slug'])); ?>"
                            class="min-w-0 grow bg-white dark:bg-black px-3 py-2 text-sm focus:outline-none" />
-                    <input type="hidden" id="original_foldername" name="original_foldername" value="<?php echo $page['slug']; ?>">
+                    <input type="hidden" id="original_foldername" name="original_foldername" value="<?php echo htmlspecialchars((string) $page['slug']); ?>">
                   </div>
+                </div>
+
+                <!-- Parent page -->
+                <div class="sm:col-span-4">
+                  <label for="parent" class="block text-xs font-medium"><?php echo languageString('page.parent'); ?></label>
+                  <select name="parent" id="parent" class="mt-1 block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+                    <option value=""><?php echo languageString('page.no_parent'); ?></option>
+                    <?php foreach (get_pages() as $option):
+                      if ($edit !== null && ($option['slug'] === $edit || str_starts_with($option['slug'], $edit . '/'))) continue; ?>
+                      <option value="<?php echo htmlspecialchars($option['slug']); ?>" <?php echo $option['slug'] === $page['parent'] ? 'selected' : ''; ?>>
+                        <?php echo str_repeat('— ', $option['depth']) . htmlspecialchars($option['title']); ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+
+                <!-- Menu order -->
+                <div class="sm:col-span-2">
+                  <label for="order" class="block text-xs font-medium"><?php echo languageString('page.order'); ?></label>
+                  <input type="number" name="order" id="order" min="0" step="1" value="<?php echo htmlspecialchars((string) $page['order']); ?>"
+                         class="mt-1 block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+                  <p class="mt-1 text-xs text-black/60 dark:text-gray-400"><?php echo languageString('page.order_hint'); ?></p>
                 </div>
 
                 <!-- Content -->
@@ -234,13 +262,13 @@
                   <div class="mt-1">
                     <div data-md-editor data-toolbar='["bold","italic","heading","|","quote","unordered-list","ordered-list","|","preview","fullscreen"]'>
                   <textarea name="content" id="content" rows="10"
-                              class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600"><?php echo $page['content']; ?></textarea>
+                              class="block w-full bg-white dark:bg-black px-3 py-2 text-sm outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-cyan-600"><?php echo htmlspecialchars((string) $page['content']); ?></textarea>
                   </div>
                 </div>
 
                 <!-- Hero Image -->
                 <div class="col-span-full">
-                  <input type="hidden" name="cover" id="cover" value="<?php echo $page['cover']; ?>">
+                  <input type="hidden" name="cover" id="cover" value="<?php echo htmlspecialchars((string) $page['cover']); ?>">
                   <label class="block text-xs font-medium mb-2"><?php echo languageString('page.heroimage'); ?></label>
 
                   <div class="w-full max-w-xl rounded border border-black/10 dark:border-white/10 overflow-hidden bg-black/5 dark:bg-white/5">
@@ -413,5 +441,14 @@
       window.selectCover = selectCover;
     </script>
     <script src="js/remove_hero_image.js"></script>
+    <?php if ($edit !== null): ?>
+    <script>
+      document.getElementById('delete-button')?.addEventListener('click', () => {
+        if (confirm(<?php echo json_encode(languageString('page.delete_confirm'), JSON_HEX_TAG); ?>)) {
+          location.href = MinniarkCSRF.url('backend_api/delete.php?type=page&filename=' + encodeURIComponent(<?php echo json_encode($edit, JSON_HEX_TAG); ?>));
+        }
+      });
+    </script>
+    <?php endif; ?>
   </body>
 </html>

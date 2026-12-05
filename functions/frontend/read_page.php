@@ -1,56 +1,25 @@
 <?php
 
-use Symfony\Component\Yaml\Yaml;
+require_once __DIR__ . '/../pagetree.php';
 
+/** Published, visible pages as a nested menu (title, url, children). */
 function getPageList(): array
 {
-    $baseDir = realpath(__DIR__ . '/../../userdata/content/page/');
-    $pages = [];
-    $debug = false;
+    return buildPageMenu(page_tree(), '');
+}
 
-    if (!$baseDir || !is_dir($baseDir)) {
-        error_log("Verzeichnis nicht gefunden: $baseDir");
-        return [];
+function buildPageMenu(array $pages, string $parent): array
+{
+    $menu = [];
+
+    foreach ($pages as $route => $page) {
+        if ($page['parent'] !== $parent || $page['order'] === null || !$page['is_published']) continue;
+
+        $item = ['title' => $page['title'], 'url' => '/p/' . $route];
+        $children = buildPageMenu($pages, $route);
+        if ($children) $item['children'] = $children;
+        $menu[] = $item;
     }
 
-    $parsedown = new Parsedown();
-
-    foreach (scandir($baseDir) as $folder) {
-        if ($folder === '.' || $folder === '..') continue;
-
-        $folderPath = $baseDir . '/' . $folder;
-        if (!is_dir($folderPath)) continue;
-
-        $yamlPath = $folderPath . '/' . $folder . '.yml';
-        $mdPath = $folderPath . '/' . $folder . '.md';
-
-        if (!file_exists($yamlPath) || !file_exists($mdPath)) {
-            if ($debug) error_log("Fehlende Datei in $folderPath");
-            continue;
-        }
-
-        $yaml = Yaml::parseFile($yamlPath);
-        $page = $yaml['page'] ?? [];
-
-        // Pflichtfelder prüfen
-        if (!isset($page['title'])) continue;
-
-        // is published
-        if ($page['is_published'] == false) continue;
-
-        $contentRaw = file_get_contents($mdPath);
-        $excerpt = mb_substr(strip_tags($contentRaw), 0, 500) . '...';
-
-        $pages[] = [
-            'slug' => $folder,
-            'title' => $page['title'],
-            'created_at' => $page['created_at'] ?? '1970-01-01',
-            'content' => $excerpt,
-            'is_published' => $page['is_published'] ?? false,
-        ];
-    }
-
-    usort($pages, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
-
-    return $pages;
+    return $menu;
 }

@@ -47,9 +47,8 @@ if ($publishedAt !== '' || isset($current['published_at'])) $meta['published_at'
 // blog, map and timeline keep their layout, it defines what they are
 if (isset($_POST['template']) && ($current === null || system_url($current) === null)) {
     $template = $input('template');
-    // map and timeline can be reused on any page, there is only one blog
-    $isView = in_array($template, ['map', 'timeline'], true);
-    if ($template === 'blog' || ($isView && $parent === $blog && $blog !== null)) $fail();
+    // blog, map and timeline layouts on other pages do not replace the system pages
+    $isView = isset(SYSTEM_PAGES[$template]);
     $meta['template'] = $template;
     if ($isView || isset($current['extra_view'])) $meta['extra_view'] = $isView;
 }

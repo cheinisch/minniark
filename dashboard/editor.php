@@ -205,11 +205,7 @@
 						$btn = 'text-xs px-3 py-2 rounded border border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10';
 						$card = 'rounded-sm border border-black/10 dark:border-white/10 bg-white dark:bg-black/40 shadow-xs p-4 space-y-4';
 						$current = $page['template'] === 'default' ? '' : (string) $page['template'];
-						$theme = basename(get_settings_array_data()['theme'] ?? 'basic');
-						// item.twig is the post layout, as in Grav
-						$postLayouts = $isPost && is_file(__DIR__ . "/../userdata/template/$theme/item.twig") ? ['item'] : [];
-						$viewLayouts = $isPost ? [] : ['map', 'timeline'];
-						$layouts = array_unique(array_filter(array_merge($postLayouts, $viewLayouts, theme_page_layouts(), [$current])));
+						$layouts = array_unique(array_filter(array_merge(theme_page_layouts(), [$current])));
 						$hasChildren = $edit !== null && in_array($edit, array_column($pages, 'parent'), true);
 						$images = array_map('basename', glob(__DIR__ . '/../userdata/content/images/*.{jpg,jpeg,png,gif,webp,JPG,JPEG,PNG}', GLOB_BRACE) ?: []);
 					?>

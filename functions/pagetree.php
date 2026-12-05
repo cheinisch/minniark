@@ -43,7 +43,7 @@ function page_file(string $dir, string $slug): ?string
     if (is_file("$dir/default.md")) return "$dir/default.md";
 
     foreach (scandir($dir) as $file) {
-        if (preg_match('/^[a-z0-9_\-]+\.md$/', $file)) return "$dir/$file";
+        if (preg_match('/^[a-z0-9_\-]+(\.[a-z0-9_\-]+)*\.md$/', $file)) return "$dir/$file";
     }
     return null;
 }
@@ -209,7 +209,7 @@ function page_store(?string $original, string $slug, string $parent, ?int $order
         if ($dir !== $current['dir'] && (file_exists($dir) || !rename($current['dir'], $dir))) return null;
     }
 
-    if ($template !== null && preg_match('/^[a-z0-9_\-]*$/', $template)) {
+    if ($template !== null && preg_match('/^([a-z0-9_\-]+(\.[a-z0-9_\-]+)*)?$/', $template)) {
         $newName = ($template === '' ? 'default' : $template) . '.md';
         if ($newName !== $name && is_file("$dir/$name") && !rename("$dir/$name", "$dir/$newName")) return null;
         $name = $newName;
@@ -227,7 +227,7 @@ function page_store(?string $original, string $slug, string $parent, ?int $order
 function blog_route(array $pages): ?string
 {
     foreach ($pages as $route => $page) {
-        if (($page['template'] ?? '') === 'blog') return $route;
+        if (($page['template'] ?? '') === 'blog' && empty($page['extra_view'])) return $route;
     }
     return null;
 }

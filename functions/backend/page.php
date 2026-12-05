@@ -54,12 +54,12 @@
     function theme_page_layouts(): array
     {
         $theme = basename(get_settings_array_data()['theme'] ?? 'basic');
-        $builtIn = ['404', 'page', 'post', 'blog', 'map', 'timeline', 'image', 'album', 'collection', 'home', 'default', 'item'];
         $layouts = [];
 
+        // every template of the theme; page.twig is the "default" entry
         foreach (glob(__DIR__ . "/../../userdata/template/$theme/*.twig") as $file) {
             $name = basename($file, '.twig');
-            if (preg_match('/^[a-z0-9_\-]+$/', $name) && !in_array($name, $builtIn, true)) $layouts[] = $name;
+            if (preg_match('/^[a-z0-9_\-]+(\.[a-z0-9_\-]+)*$/', $name) && $name !== 'page') $layouts[] = $name;
         }
 
         return $layouts;

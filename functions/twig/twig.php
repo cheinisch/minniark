@@ -104,14 +104,13 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
         // layout from the Markdown file name, falling back to the standard template
         $fallback = $isPost ? 'post.twig' : 'page.twig';
         $layout = $page['template'];
-        $layout = preg_match('/^[a-z0-9_\-]+$/', $layout) && !in_array($layout, ['', 'default'], true)
-            && ($isPost || $layout !== 'item')
+        $layout = preg_match('/^[a-z0-9_\-]+(\.[a-z0-9_\-]+)*$/', $layout) && !in_array($layout, ['', 'default'], true)
             && $twig->getLoader()->exists("$layout.twig") ? "$layout.twig" : $fallback;
 
         // published direct subpages, e.g. for the overview layout
         $page['children'] = [];
         foreach ($pages as $child) {
-            if ($child['parent'] !== $page['slug'] || !$child['is_published'] || isset(SYSTEM_PAGES[$child['template']])) continue;
+            if ($child['parent'] !== $page['slug'] || !$child['is_published'] || system_url($child) !== null) continue;
             $page['children'][] = [
                 'title' => $child['title'],
                 'url' => page_url($child['slug']),
@@ -126,11 +125,17 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
 
         // posts get both names, so page layouts work for them too
         $data['page'] = $page;
-        if ($isPost) $data['post'] = $page;
+        if ($isPost || $layout === 'post.twig') $data['post'] = $page;
         $data['title'] = $page['title'];
 
-        echo $twig->render($layout, $data);
-        exit;
+        // list layouts need the data of their route, which renders them further down
+        $listRoutes = ['album.list.twig' => 'albums', 'collection.list.twig' => 'collections'];
+        if (isset($listRoutes[$layout])) {
+            $uri = $listRoutes[$layout];
+        } else {
+            echo $twig->render($layout, $data);
+            exit;
+        }
     }
 }
 
@@ -470,7 +475,7 @@ if (preg_match('#^collections$#', $uri)) {
     }
 
     $data['collections'] = $collections;
-    $data['title'] = 'Collections';
+    $data['title'] = $data['page']['title'] ?? 'Collections';
 
     echo $twig->render('collection.list.twig', $data);
 

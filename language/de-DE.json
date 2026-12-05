@@ -364,6 +364,7 @@
         }
     },
     "page": {
+        "foldername_sync": "Ordnernamen aus dem Titel erzeugen",
         "upload_image": "Bild hochladen",
         "upload_failed": "Upload fehlgeschlagen:",
         "upload_to_page": "Zu dieser Seite",

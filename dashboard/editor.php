@@ -337,9 +337,13 @@
 </div>
 <div role="tabpanel" id="panel-advanced" aria-labelledby="tab-advanced" class="max-w-3xl space-y-4" hidden>
 <section class="<?php echo $card; ?>">
-<label class="block text-xs font-medium"><?php echo $label('page.foldername'); ?>
-										<input type="text" name="slug" id="slug" value="<?php echo $e($edit !== null ? basename($edit) : ''); ?>" <?php echo $edit !== null ? 'readonly' : ''; ?> class="<?php echo $field; ?>">
-									</label>
+<div class="text-xs font-medium">
+										<label for="slug"><?php echo $label('page.foldername'); ?></label>
+										<div class="flex items-stretch gap-2">
+											<input type="text" name="slug" id="slug" value="<?php echo $e($edit !== null ? basename($edit) : ''); ?>" class="<?php echo $field; ?>">
+											<button type="button" id="syncSlug" title="<?php echo $label('page.foldername_sync'); ?>" aria-label="<?php echo $label('page.foldername_sync'); ?>" class="<?php echo $btn; ?> mt-1 shrink-0">⟳</button>
+										</div>
+									</div>
 <label class="block text-xs font-medium"><?php echo $label('page.parent'); ?>
 										<select name="parent" class="<?php echo $field; ?>">
 											<option value=""><?php echo $label('page.no_parent'); ?></option>

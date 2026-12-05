@@ -364,6 +364,7 @@
         }
     },
     "page": {
+        "foldername_sync": "Générer le nom du dossier à partir du titre",
         "upload_image": "Envoyer une image",
         "upload_failed": "Échec de l’envoi :",
         "upload_to_page": "Vers cette page",

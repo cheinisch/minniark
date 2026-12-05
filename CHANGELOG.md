@@ -14,6 +14,7 @@
   with the old structure keep working
 
 ### Added
+- Page editor: the folder name of existing pages can be changed, with a button to generate it from the title
 - Page editor: upload button (page folder or media library) and an image area for the page folder; the Markdown editor accepts own toolbar buttons
 - The Markdown editor files are now part of the repository
 - Page editor: optional post date and a date from which a page is no longer published

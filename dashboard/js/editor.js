@@ -8,11 +8,13 @@
         .normalize('NFD').replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-    if (!slug.readOnly) {
-        let typed = false;
-        slug.addEventListener('input', () => { typed = slug.value !== ''; });
-        title.addEventListener('input', () => { if (!typed) slug.value = slugify(title.value); });
-    }
+    // the folder name only follows the title while it is empty or generated; existing pages keep theirs
+    let typed = slug.value !== '';
+    slug.addEventListener('input', () => { typed = slug.value !== ''; });
+    title.addEventListener('input', () => { if (!typed) slug.value = slugify(title.value); });
+    document.getElementById('syncSlug').addEventListener('click', () => {
+        slug.value = slugify(title.value) || slug.value;
+    });
 
     const dialog = document.getElementById('coverDialog');
     const cover = document.getElementById('cover');

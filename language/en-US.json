@@ -363,6 +363,7 @@
         }
     },
     "page": {
+        "foldername_sync": "Generate folder name from title",
         "upload_image": "Upload image",
         "upload_failed": "Upload failed:",
         "upload_to_page": "To this page",

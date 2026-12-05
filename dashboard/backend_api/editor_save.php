@@ -25,8 +25,8 @@ if ($title === '' || ($original !== '' && $current === null)) $fail();
 
 $parent = $input('parent');
 $order = ctype_digit($input('order')) ? (int) $input('order') : null;
-// the URL of an existing page stays as it is
-$slug = $current === null ? ($input('slug') ?: generateSlug($title)) : basename($original);
+// an empty folder name keeps the current one; changing it changes the URL
+$slug = $input('slug') ?: ($current === null ? generateSlug($title) : basename($original));
 $published = ($_POST['is_published'] ?? '') === 'true';
 $blog = blog_route($pages);
 

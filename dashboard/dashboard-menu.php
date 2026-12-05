@@ -81,16 +81,6 @@
 										no-underline text-base font-normal leading-tight appearance-none">
 								<?php echo languageString('nav.images'); ?>
 							</a>
-							<a href="blog.php"
-								class="inline-flex items-center justify-start mx-4 py-2 border-b-2 border-gray-800 dark:border-gray-400 rounded-none
-										no-underline text-base font-normal leading-tight appearance-none">
-								<?php echo languageString('nav.blogposts'); ?>
-							</a>
-							<a href="pages.php"
-								class="inline-flex items-center justify-start mx-4 py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
-										no-underline text-base font-normal leading-tight appearance-none">
-								<?php echo languageString('nav.pages'); ?>
-							</a>
 							<a href="new-pages.php"
 								class="inline-flex items-center justify-start mx-4 py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
 										no-underline text-base font-normal leading-tight appearance-none">
@@ -164,16 +154,6 @@
 						class="inline-flex items-center py-2 border-b-2 border-gray-800 dark:border-gray-400 rounded-none
 								no-underline text-base font-normal leading-tight appearance-none">
 						<?php echo languageString('nav.images'); ?>
-					</a>
-					<a href="blog.php"
-						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
-								no-underline text-base font-normal leading-tight appearance-none">
-						<?php echo languageString('nav.blogposts'); ?>
-					</a>
-					<a href="pages.php"
-						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none
-								no-underline text-base font-normal leading-tight appearance-none">
-						<?php echo languageString('nav.pages'); ?>
 					</a>
 					<a href="new-pages.php"
 						class="inline-flex items-center py-2 border-b border-gray-800 dark:border-gray-400 rounded-none

@@ -2,6 +2,7 @@
   // One editor for every kind of page: pages, blog posts, blog, map and timeline
   require_once( __DIR__ . "/../functions/function_backend.php");
   security_checklogin();
+  require_once __DIR__ . "/layout/folder_field.php";
 
   $pages = page_tree();
   $edit = isset($_GET['edit']) ? (string) $_GET['edit'] : null;
@@ -283,7 +284,8 @@
 										$name = "blueprint[$layout][$key]";
 										$value = $page[$key] ?? $f['default'] ?? ''; ?>
 									<div class="text-xs font-medium">
-										<?php if ($f['type'] === 'checkbox'): ?>
+										<?php if ($f['type'] === 'folder'): folder_field($name, $f, (string) $value); ?>
+										<?php elseif ($f['type'] === 'checkbox'): ?>
 										<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="<?php echo $e($name); ?>" value="true" class="size-4 accent-cyan-600" <?php echo $value ? 'checked' : ''; ?>><?php echo $e($f['label']); ?></label>
 										<?php elseif ($f['type'] === 'checkboxes'): ?>
 										<div class="mb-1"><?php echo $e($f['label']); ?></div>
@@ -377,6 +379,7 @@
 		</div>
 		<script src="js/tailwind.js"></script>
 		<script src="js/editor.js"></script>
+		<script src="js/folder_picker.js"></script>
 		<script src="js/profile_settings.js"></script>
 	</body>
 </html>

@@ -405,5 +405,13 @@
         "_0": "No items",
         "_1": "1 item",
         "_n": "{{count}} items"
+    },
+    "folder": {
+        "choose": "Choose folder",
+        "none": "No selection",
+        "cancel": "Cancel",
+        "pages": "Pages and posts",
+        "collections": "Collections",
+        "albums": "Albums"
     }
 }

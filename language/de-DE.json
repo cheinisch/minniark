@@ -406,5 +406,13 @@
         "_0": "Keine Elemente",
         "_1": "1 Element",
         "_n": "{{count}} Elemente"
+    },
+    "folder": {
+        "choose": "Ordner wählen",
+        "none": "Keine Auswahl",
+        "cancel": "Abbrechen",
+        "pages": "Seiten und Beiträge",
+        "collections": "Collections",
+        "albums": "Alben"
     }
 }

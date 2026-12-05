@@ -70,6 +70,12 @@ if (isset($_POST['cover']) || isset($_POST['default_image_style'])) {
     $incoming['cover'] = $cover;
 }
 
+// Bereich 4: Ordner-Felder des Theme-Blueprints "home"
+if (is_array($_POST['blueprint']['home'] ?? null)) {
+    $fields = array_filter(theme_blueprints()['home']['fields'] ?? [], fn($f) => $f['type'] === 'folder');
+    $incoming['blueprint'] = array_merge((array) ($existing['blueprint'] ?? []), blueprint_values($fields, $_POST['blueprint']['home']));
+}
+
 // Immer aktualisieren
 $incoming['updated_at'] = date('Y-m-d H:i:s');
 

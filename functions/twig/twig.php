@@ -639,10 +639,7 @@ if ($uri === 'home' || $uri === '') {
                 }
             }
 
-            $media = get_latest_media();
-            $data['latest_posts'] = get_latest_posts();
-            $data['latest_albums'] = $media['albums'];
-            $data['latest_images'] = $media['images'];
+            $data = array_merge($data, get_home_latest((array) ($home['blueprint'] ?? [])));
 
             echo $twig->render('home.twig', $data);
             exit;

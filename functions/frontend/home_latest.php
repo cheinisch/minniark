@@ -4,11 +4,11 @@
 use Symfony\Component\Yaml\Yaml;
 
 /** @return array<int, array> published blog posts, newest first */
-function get_latest_posts(int $limit = 3): array
+function get_latest_posts(int $limit = 3, ?string $folder = null): array
 {
     $posts = [];
 
-    foreach (post_list() as $post) {
+    foreach (post_list(null, $folder) as $post) {
         if (!$post['is_published']) continue;
 
         $date = (string) ($post['published_at'] ?: $post['created_at']);
@@ -35,9 +35,10 @@ function get_latest_posts(int $limit = 3): array
  * Albums without a password and their photos. Only photos that are part of such an album
  * show up on the start page, other uploads stay private.
  *
+ * @param string[]|null $only album slugs for the album list; photos are not filtered
  * @return array{albums: array<int, array>, images: array<int, array>} newest first
  */
-function get_latest_media(int $albumLimit = 4, int $imageLimit = 12): array
+function get_latest_media(int $albumLimit = 4, int $imageLimit = 12, ?array $only = null): array
 {
     $imageDir = __DIR__ . '/../../userdata/content/images/';
     $albums = [];
@@ -76,7 +77,7 @@ function get_latest_media(int $albumLimit = 4, int $imageLimit = 12): array
             ];
         }
 
-        if ($count === 0) continue;
+        if ($count === 0 || ($only !== null && !in_array($album['Slug'], $only, true))) continue;
 
         $albums[] = [
             'title' => $album['Name'] ?: $album['Slug'],
@@ -91,4 +92,43 @@ function get_latest_media(int $albumLimit = 4, int $imageLimit = 12): array
     usort($images, fn($a, $b) => strcmp($b['uploaded_at'], $a['uploaded_at']));
 
     return ['albums' => array_slice($albums, 0, $albumLimit), 'images' => array_slice($images, 0, $imageLimit)];
+}
+
+/**
+ * Start page data for the folders chosen in the theme blueprint "home":
+ * blog = "page:<route>", albums = "collection:<slug>". Without a choice: the blog and all albums.
+ */
+function get_home_latest(array $selection): array
+{
+    $id = fn(string $key, string $kind): ?string
+        => str_starts_with((string) ($selection[$key] ?? ''), "$kind:") ? substr($selection[$key], strlen($kind) + 1) : null;
+
+    $pages = page_tree();
+    $blog = $id('blog', 'page');
+    if ($blog === null || !isset($pages[$blog])) $blog = blog_route($pages);
+
+    $collection = $id('albums', 'collection');
+    $only = null;
+    $albumsUrl = '/albums';
+    if ($collection !== null && $collection === basename($collection)) {
+        $file = __DIR__ . "/../../userdata/content/collection/$collection.yml";
+        if (is_file($file)) {
+            try {
+                $only = array_values((array) (Yaml::parseFile($file)['collection']['albums'] ?? []));
+                $albumsUrl = '/collection/' . rawurlencode($collection);
+            } catch (\Exception $e) {
+                error_log("Invalid collection $file: " . $e->getMessage());
+            }
+        }
+    }
+
+    $media = get_latest_media(4, 12, $only);
+
+    return [
+        'latest_posts' => get_latest_posts(3, $blog),
+        'latest_posts_url' => $blog === null ? '/blog' : page_url($blog),
+        'latest_albums' => $media['albums'],
+        'latest_albums_url' => $albumsUrl,
+        'latest_images' => $media['images'],
+    ];
 }

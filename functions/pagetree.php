@@ -245,10 +245,11 @@ function create_blog_page(array $pages): ?string
 }
 
 /** @return array<string, array> posts keyed by their slug, newest first */
-function post_list(?array $pages = null): array
+function post_list(?array $pages = null, ?string $blog = null): array
 {
     $pages ??= page_tree();
-    $blog = blog_route($pages);
+    // any page can serve as a folder of posts; unknown routes fall back to the blog
+    if ($blog === null || !isset($pages[$blog])) $blog = blog_route($pages);
     if ($blog === null) return [];
 
     $posts = [];

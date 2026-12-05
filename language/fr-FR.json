@@ -406,5 +406,13 @@
         "_0": "Aucun élément",
         "_1": "1 élément",
         "_n": "{{count}} éléments"
+    },
+    "folder": {
+        "choose": "Choisir un dossier",
+        "none": "Aucune sélection",
+        "cancel": "Annuler",
+        "pages": "Pages et articles",
+        "collections": "Collections",
+        "albums": "Albums"
     }
 }

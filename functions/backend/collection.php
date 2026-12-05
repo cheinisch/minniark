@@ -98,6 +98,8 @@
 
     function removealbumfromcollection($collection, $album): bool
     {
+        if (!minniark_safe_name($collection) || !minniark_safe_name($album)) return false;
+
         $collectionDir = __DIR__ . '/../../userdata/content/collection/';
         $ymlPath = $collectionDir . $collection . '.yml';
         if (!file_exists($ymlPath)) {
@@ -221,6 +223,8 @@
 
     function removeCollection($slug)
     {
+        if (!minniark_safe_name($slug)) return false;
+
         $collectionDir = __DIR__.'/../../userdata/content/collection/';
 
         $filename = $slug.".yml";

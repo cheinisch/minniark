@@ -197,6 +197,8 @@
 
     function remove_img_from_album(string $filename, string $albumname): bool
     {
+        if (!minniark_safe_name($filename) || !minniark_safe_name($albumname)) return false;
+
         $slug = $albumname;
         $albumDir = __DIR__ . '/../../userdata/content/album/';
         $albumPath = $albumDir . $slug . '.yml';
@@ -235,6 +237,8 @@
 
     function removeAlbum($slug)
     {
+        if (!minniark_safe_name($slug)) return false;
+
         $albumDir = __DIR__.'/../../userdata/content/album';
 
         $filename = $slug.".yml";

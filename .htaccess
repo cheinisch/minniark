@@ -5,6 +5,9 @@
 
 RewriteEngine On
 
+# Backups are only delivered by the dashboard
+RewriteRule ^backup(/|$) - [F]
+
 # Dashboard-Pfad ausschließen
 RewriteCond %{REQUEST_URI} ^/dashboard/ [NC]
 RewriteRule ^ - [L]

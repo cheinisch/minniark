@@ -2,6 +2,7 @@
   require_once(__DIR__ . "/../functions/function_backend.php");
 
   minniark_session_start();
+  minniark_is_installed(); // writes the installer lock on existing sites
 
   // Logout
   $logout = $_GET['logout'] ?? null;

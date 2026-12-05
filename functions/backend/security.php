@@ -20,6 +20,7 @@
         }
 
         csrf_protect();
+        minniark_restrict_markup();
 
     }
 

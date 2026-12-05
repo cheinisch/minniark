@@ -303,7 +303,7 @@
         </header>
 
         <div class="px-4 py-4">
-          <form class="md:col-span-2" action="backend_api/save_user_data.php?password=<?php echo $_SESSION['username']; ?>" method="post" id="change-password-form">
+          <form class="md:col-span-2" action="backend_api/change_password.php" method="post" id="change-password-form">
             <div class="grid grid-cols-1 gap-x-6 gap-y-6 sm:max-w-xl sm:grid-cols-6">
 
               <div id="notification-success"

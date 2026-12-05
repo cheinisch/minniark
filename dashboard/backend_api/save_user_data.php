@@ -3,9 +3,14 @@
     require_once(__DIR__ . "/../../functions/function_backend.php");
     security_checklogin();
 
+    // changes are POST only, so they always need the CSRF token
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        minniark_deny(405, 'Method not allowed.');
+    }
+
     // Users may only change their own account (admins use dashboard-user.php).
     $self = $_SESSION['username'] ?? '';
-    foreach (['password', 'auth_type'] as $param) {
+    foreach (['auth_type'] as $param) {
         if (isset($_GET[$param]) && $_GET[$param] !== $self) {
             minniark_deny(403, 'You can only change your own account.');
         }
@@ -38,37 +43,13 @@
         }
     }
     
-    if(isset($_GET['password']))
-    {
-        $username = $_GET['password'];
-
-        $password_current = $_POST['current_password'];
-        $password_new = $_POST['new_password'];
-        $password_confirm = $_POST['confirm_password'];
-
-        $currentData = getUserDataFromUsername($username);
-
-        
-
-        $data = [
-            'password' => $password,
-        ];
-
-        $result = updateUserData($username, $data, $username);
-
-        if($result)
-        {
-           // header("Location: ../dashboard-personal.php");
-           exit;
-        }else{
-            echo "Error";
-        }
-    }
-
     if(isset($_GET['auth_type']))
     {
         $username = $_GET['auth_type'];
-        $login = $_POST['login_type'];
+        $login = $_POST['login_type'] ?? '';
+        if (!in_array($login, ['password', 'mail'], true)) {
+            minniark_deny(400, 'Unknown login type.');
+        }
         
         $data = [
             'auth_type' => $login,

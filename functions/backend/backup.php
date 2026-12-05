@@ -1,12 +1,20 @@
 <?php
 
+    function protect_backup_dir(string $dir): void
+    {
+        if (is_dir($dir) && !is_file("$dir/.htaccess")) {
+            @file_put_contents("$dir/.htaccess", "Require all denied\n");
+        }
+    }
+
     function generateBackup(): bool
     {
         error_log("Generate Backup started");
         $prefix = read_prefix();
         error_log("Backup Prefix: " . $prefix);
         $timestamp = date('Y-m-d_H-i');
-        $filename = "{$prefix}_{$timestamp}.zip";
+        // random part: the name must not be guessable on servers that ignore .htaccess
+        $filename = "{$prefix}_" . bin2hex(random_bytes(16)) . "_{$timestamp}.zip";
         $backupDir = __DIR__ . '/../../backup';
         $backupPath = "$backupDir/$filename";
 
@@ -21,6 +29,8 @@
         }
 
         $sourceDir = realpath(__DIR__ . '/../../userdata');
+
+        protect_backup_dir($backupDir);
 
         $zip = new ZipArchive();
         if ($zip->open($backupPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {

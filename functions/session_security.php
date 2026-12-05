@@ -204,11 +204,64 @@ if (!function_exists('minniark_session_start')) {
     }
 
     /**
+     * True for a plain file or folder name: no path separators, no leading dot.
+     */
+    function minniark_safe_name(?string $name): bool
+    {
+        return $name !== null && $name !== '' && $name[0] !== '.' && strpbrk($name, "/\\\0") === false;
+    }
+
+    /**
+     * True if Markdown contains raw HTML or unsafe link targets, i.e. Parsedown's
+     * safe mode would render it differently. Also looks into JSON encoded values.
+     */
+    function minniark_has_unsafe_markup(mixed $value, string $key = ''): bool
+    {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                if (minniark_has_unsafe_markup($v, (string) $k)) return true;
+            }
+            return false;
+        }
+        if (!is_string($value) || stripos($key, 'password') !== false) return false;
+
+        $json = json_decode($value, true);
+        if (is_array($json)) return minniark_has_unsafe_markup($json);
+
+        require_once __DIR__ . '/../vendor/autoload.php';
+        $safe = new Parsedown();
+        $safe->setSafeMode(true);
+
+        return (new Parsedown())->text($value) !== $safe->text($value);
+    }
+
+    /**
+     * Only admins may store raw HTML, everybody else is limited to plain Markdown.
+     */
+    function minniark_restrict_markup(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' || minniark_is_admin()) return;
+
+        $input = $_POST ?: (string) file_get_contents('php://input');
+        if (minniark_has_unsafe_markup($input)) {
+            minniark_deny(400, 'HTML and unsafe links are only allowed for administrators.');
+        }
+    }
+
+    /**
      * True once the installer has created settings and at least one account.
      */
     function minniark_is_installed(): bool
     {
         $base = dirname(__DIR__) . '/userdata/config';
-        return is_file($base . '/settings.yml') && (bool)glob($base . '/user/*.yml');
+        // once installed, a lock keeps the installer closed even if account files get lost
+        if (is_file($base . '/installed.lock')) {
+            return true;
+        }
+        $installed = is_file($base . '/settings.yml') && (bool)glob($base . '/user/*.yml');
+        if ($installed) {
+            @file_put_contents($base . '/installed.lock', date('c'));
+        }
+        return $installed;
     }
 }

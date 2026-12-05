@@ -943,6 +943,8 @@ function renderImageGallery($filterYear = null, $filterRating = null, $filterTag
 
     function delete_image(string $filename): bool
     {
+        if (!minniark_safe_name($filename)) return false;
+
         $baseName = pathinfo($filename, PATHINFO_FILENAME);
         $imageDir = realpath(__DIR__ . '/../../userdata/content/images/');
         $cacheDir = realpath(__DIR__ . '/../../cache/images/');

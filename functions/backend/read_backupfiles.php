@@ -9,6 +9,8 @@ function read_backupfiles(): array
         return [];
     }
 
+    protect_backup_dir($backupdir);
+
     // Alle .zip-Dateien auslesen
     foreach (glob($backupdir . '/*.zip') as $filePath) {
         $filename = basename($filePath);

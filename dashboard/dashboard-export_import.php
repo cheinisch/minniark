@@ -319,7 +319,7 @@
                       <tr>
                         <td class="py-2 pr-4">'.date('Y-m-d H:i', $file['timestamp']).'</td>
                         <td class="py-2 pr-4">
-                          <a class="hover:underline" href="../backup/'.htmlspecialchars($file['name']).'">'
+                          <a class="hover:underline" href="backend_api/download_backup.php?file='.rawurlencode($file['name']).'">'
                             .htmlspecialchars($file['name']).'
                           </a>
                         </td>

@@ -127,6 +127,7 @@ if ($isPageRoute || ($target !== null && str_starts_with($uri, 'p/'))) {
         $data['page'] = $page;
         if ($isPost || $layout === 'post.twig') $data['post'] = $page;
         $data['page_album'] = get_page_album((string) ($page['album'] ?? ''));
+        $data['page_photos'] = get_page_photos($page);
         $data['title'] = $page['title'];
 
         // list layouts need the data of their route, which renders them further down

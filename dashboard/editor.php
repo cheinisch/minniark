@@ -266,6 +266,7 @@
 									<div class="text-xs font-medium">
 										<?php if ($f['type'] === 'folder'): folder_field($name, $f, (string) $value); ?>
 										<?php elseif ($f['type'] === 'image'): image_field($name, $f, (string) $value); ?>
+										<?php elseif ($f['type'] === 'images'): images_field($name, $f, (array) $value); ?>
 										<?php elseif ($f['type'] === 'checkbox'): ?>
 										<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="<?php echo $e($name); ?>" value="true" class="size-4 accent-cyan-600" <?php echo $value ? 'checked' : ''; ?>><?php echo $e($f['label']); ?></label>
 										<?php elseif ($f['type'] === 'checkboxes'): ?>

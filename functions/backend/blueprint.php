@@ -3,7 +3,7 @@
 
 use Symfony\Component\Yaml\Yaml;
 
-const BLUEPRINT_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'checkboxes', 'folder', 'image'];
+const BLUEPRINT_TYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'checkboxes', 'folder', 'image', 'images'];
 
 // node kinds a "folder" field can select (blueprint key "select")
 const FOLDER_KINDS = ['page', 'collection', 'album'];
@@ -62,6 +62,8 @@ function blueprint_values(array $fields, array $input): array
             $values[$key] = array_values(array_intersect($options, array_filter((array) $raw, 'is_string')));
         } elseif ($field['type'] === 'folder') {
             $values[$key] = is_string($raw) && in_array($raw, folder_values($field), true) ? $raw : null;
+        } elseif ($field['type'] === 'images') {
+            $values[$key] = array_values(array_intersect(gallery_images(), array_filter((array) $raw, 'is_string')));
         } elseif ($field['type'] === 'image') {
             $values[$key] = is_string($raw) && in_array($raw, gallery_images(), true) ? $raw : null;
         } elseif (is_string($raw)) {

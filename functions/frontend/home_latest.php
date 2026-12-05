@@ -22,7 +22,7 @@ function get_latest_posts(int $limit = 3, ?string $folder = null): array
             'date' => $date,
             'tags' => array_values((array) $post['tags']),
             'category' => (string) ($post['category'] ?? ''),
-            'photo_count' => count(get_page_album((string) ($post['album'] ?? ''))['images'] ?? []),
+            'photo_count' => count(get_page_photos($post)),
             'reading_time' => (int) ($post['reading_time'] ?? 0) ?: max(1, (int) ceil(count($words) / 200)),
         ];
     }

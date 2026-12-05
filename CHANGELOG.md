@@ -12,6 +12,8 @@
   with the old structure keep working
 
 ### Added
+- Blueprint field type `images`: pick several photos from the media library; templates get them with the album photos
+  as `page_photos`
 - Pages and posts can be assigned an album (theme field), templates get it as `page_album`; blog lists get `photo_count`
 - "Show all" in the Albums and Collections menus of the media page, with a tile overview
 - Blueprint field type `image`: a gallery popup to pick a photo, e.g. the hero image of the start page

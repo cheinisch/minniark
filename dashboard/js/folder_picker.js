@@ -24,3 +24,11 @@ document.querySelectorAll('[data-folder-field]').forEach((field) => {
         });
     });
 });
+
+// several photos: show how many are ticked
+document.querySelectorAll('[data-folder-count]').forEach((counter) => {
+    const field = counter.closest('[data-folder-field]');
+    field.addEventListener('change', () => {
+        counter.textContent = field.querySelectorAll('input[type="checkbox"]:checked').length;
+    });
+});

@@ -58,7 +58,7 @@ function getBlogPosts(): array
             'cover' => get_cacheimage($post['cover']),
             'is_published' => true,
             'tags' => $post['tags'],
-            'photo_count' => count(get_page_album((string) ($post['album'] ?? ''))['images'] ?? []),
+            'photo_count' => count(get_page_photos($post)),
             'url' => page_url($post['route']),
         ];
     }
